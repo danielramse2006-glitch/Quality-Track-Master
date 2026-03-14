@@ -1,0 +1,329 @@
+/* --- CORPORATE LOGO --- */
+.corporate-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #003366 0%, #0056a9 100%);
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.15);
+    border-bottom: 4px solid #0099cc;
+}
+
+.company-logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.company-logo h1 {
+    color: white;
+    font-size: 18px;
+    margin: 0;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+}
+
+.company-logo .subtitle {
+    font-size: 11px;
+    opacity: 0.9;
+    font-weight: normal;
+    margin-top: 3px;
+}
+
+.logo-container {
+    background: white;
+    padding: 6px;
+    border-radius: 5px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+
+.logo-container:hover {
+    transform: scale(1.05);
+}
+
+.logo-container img {
+    height: 40px;
+    width: auto;
+    display: block;
+}
+
+/* --- GENERAL CONFIGURATION --- */
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    margin: 0; padding: 0; 
+    background-color: #f4f7f6; 
+}
+
+header { 
+    background: linear-gradient(135deg, #003366 0%, #004c8c 100%);
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 0 0 10px 10px;
+    box-shadow: 0 4px 12px rgba(0, 51, 102, 0.2);
+    border-bottom: 3px solid #0099cc;
+}
+
+header h1 { 
+    text-align: center; 
+    color: white; 
+    padding: 10px; 
+    margin: 0;
+    text-transform: uppercase; 
+    letter-spacing: 1.5px;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.bg-blue { 
+    background-color: #f0f7ff !important; 
+    background-image: linear-gradient(to bottom, #f0f7ff, #ffffff);
+    color: #333; 
+    min-height: 100vh; 
+}
+
+/* --- CONTAINER DESIGN --- */
+.main-container { display: flex; padding: 20px; gap: 20px; max-width: 1400px; margin: 0 auto; }
+
+.side-menu { display: flex; flex-direction: column; gap: 12px; width: 220px; flex-shrink: 0; }
+
+.side-menu button { 
+    padding: 14px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    background: linear-gradient(to right, #003366, #0056a9);
+    border: none; 
+    border-radius: 6px; 
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 8px rgba(0,51,102,0.2); 
+    color: white;
+    text-align: left;
+    margin-bottom: 8px;
+    border-left: 4px solid #0099cc;
+}
+.side-menu button:hover { 
+    background: linear-gradient(to right, #004c8c, #0066cc); 
+    transform: translateX(5px); 
+    box-shadow: 0 5px 12px rgba(0,51,102,0.3);
+}
+
+#btnHistorial {
+    background: linear-gradient(to right, #6a11cb, #2575fc) !important; 
+    border-left: 4px solid #ff9900 !important;
+    color: white !important;
+}
+#btnHistorial:hover {
+    background: linear-gradient(to right, #5a0cb5, #1c67e8) !important;
+}
+
+/* --- CONTENT BOX --- */
+.content { 
+    flex: 1; 
+    background: white; 
+    color: #333; 
+    padding: 25px; 
+    border-radius: 10px; 
+    box-shadow: 0 5px 20px rgba(0,51,102,0.08);
+    border: 1px solid #e1ecff;
+}
+
+/* --- TABLE WITH SCROLL --- */
+.table-wrapper { 
+    overflow-x: auto; 
+    overflow-y: auto; 
+    background: white; 
+    border-radius: 10px; 
+    padding: 10px; 
+    max-height: 80vh; 
+    border: 1px solid #e1ecff;
+    box-shadow: 0 3px 10px rgba(0,51,102,0.05);
+}
+
+table { width: 100%; min-width: 7000px; border-collapse: collapse; }
+
+.log-table { min-width: 800px !important; }
+
+th { 
+    background: linear-gradient(to bottom, #003366, #004c8c) !important; 
+    color: white !important; 
+    padding: 12px; 
+    text-align: left; 
+    position: sticky; 
+    top: 0; 
+    z-index: 100; 
+    font-size: 12px;
+    font-weight: 600;
+    border: none !important;
+}
+
+td { border: 1px solid #ddd; padding: 10px; color: #333 !important; font-size: 13px; }
+
+tr { cursor: pointer; transition: background 0.2s; }
+tr:hover { background: #f2f2f2; }
+
+/* --- BADGES FOR HISTORY --- */
+.badge { 
+    padding: 4px 8px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    font-weight: bold; 
+    color: white; 
+    text-transform: uppercase;
+}
+.bg-login { background: linear-gradient(135deg, #00b09b, #96c93d); }
+.bg-reg { background: linear-gradient(135deg, #0056a9, #0099cc); }
+.bg-upd { background: linear-gradient(135deg, #ff9900, #ffcc00); }
+.bg-del { background: linear-gradient(135deg, #ff416c, #ff4b2b); }
+.bg-img { background: linear-gradient(135deg, #6a11cb, #2575fc); }
+.bg-usr { background: linear-gradient(135deg, #667eea, #764ba2); }
+
+/* --- VARIOUS BUTTONS --- */
+.btn-report-row { 
+    background: linear-gradient(135deg, #0099cc, #006699);
+    color: white; 
+    border: none; 
+    padding: 6px 12px; 
+    border-radius: 4px; 
+    cursor: pointer; 
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.btn-report-row:hover {
+    background: linear-gradient(135deg, #0088bb, #005577);
+}
+
+.btn-action { 
+    padding: 12px 30px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    border-radius: 5px; 
+    border: 1px solid #999; 
+    background: #f0f0f0; 
+    transition: 0.2s;
+}
+.btn-action:hover { background: #e0e0e0; }
+
+/* General inputs */
+input, select, textarea { 
+    padding: 11px; 
+    border: 1px solid #ccc; 
+    border-radius: 5px; 
+    font-size: 14px; 
+    width: 100%; 
+    box-sizing: border-box; 
+}
+input:focus { outline: none; border-color: #3498db; }
+
+/* Corporate footer */
+.corporate-footer {
+    text-align: center;
+    padding: 15px;
+    color: #666;
+    font-size: 12px;
+    margin-top: 30px;
+    border-top: 1px solid #e1ecff;
+}
+
+.corporate-footer strong {
+    color: #003366;
+}
+
+/* User information in header */
+.user-header-info {
+    text-align: right;
+    color: white;
+    font-size: 13px;
+}
+
+.user-header-info .user-name {
+    font-weight: bold;
+    margin-bottom: 3px;
+}
+
+.user-header-info .current-date {
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+/* Permissions in side menu */
+.permission-badge {
+    font-size: 9px;
+    background: #27ae60;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 10px;
+    margin-left: 5px;
+}
+
+.permission-denied {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.permission-denied:hover {
+    transform: none !important;
+    background: white !important;
+}
+
+/* --- NUEVAS CLASES PARA TRUNCAMIENTO Y MODAL --- */
+.truncate-cell {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.modal-text {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 5px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.full-text-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 10001;
+    align-items: center;
+    justify-content: center;
+}
+
+.full-text-content {
+    background: white;
+    padding: 25px;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 600px;
+    position: relative;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.close-modal {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 24px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: #95a5a6;
+}
+.close-modal:hover {
+    color: #e74c3c;
+}

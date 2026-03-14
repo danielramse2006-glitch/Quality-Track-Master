@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Customer Claim - SMP</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.bg-blue { background: #eaf0fb; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .vc2-header { color: white; text-align: center; padding: 12px 0; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; width: 100%; border-bottom: 3px solid #0099cc; }
+        .desv-wrapper { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .top-bar { background: white; border-radius: 8px; padding: 12px 20px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-back { background: #2c3e50; color: white; }
+        .content-card { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .section-title { border-bottom: 2px solid #0099cc; padding-bottom: 10px; color: #2c3e50; margin-top: 0; font-size: 18px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+        .full { grid-column: span 2; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: 600; font-size: 12px; color: #2c3e50; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 14px; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #003366; }
+        .form-group textarea { resize: vertical; min-height: 90px; }
+        .btn-submit { width: 100%; padding: 14px; font-size: 15px; background: #003366; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-submit:hover { background: #0056a9; }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+        .corporate-footer { background: linear-gradient(to right, #003366, #0056a9); color: rgba(255,255,255,0.85); text-align: center; padding: 14px; font-size: 12px; margin-top: 30px; }
+        .item-suggestion { background: #e3f2fd; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid #2196f3; display: none; }
+        .item-suggestion strong { color: #1976d2; font-size: 14px; }
+        .item-suggestion button { background: #2196f3; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 10px; font-size: 11px; font-weight: bold; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container"><img src="logos/logo_smp.png" alt="SMP Logo"></div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+    <div class="vc2-container"><div class="vc2-header">📢 Customer Claims Management System</div></div>
+    <header></header>
+
+    <div class="desv-wrapper">
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="location.href='inicio.html'">🏠 HOME</button>
+            <button class="btn btn-back" onclick="location.href='quejas.html'">← GO BACK</button>
+        </div>
+        <div class="content-card">
+            <h3 class="section-title">➕ New Claim — Registration Form</h3>
+
+            <!-- Sugerencia de siguiente Item # -->
+            <div id="item-suggestion" class="item-suggestion">
+                <strong>💡 Suggested next Item #: <span id="suggested-item"></span></strong>
+                <button onclick="useSuggestedItem()">Use This Number</button>
+                <span id="loading-suggestion" style="display:none;">🔄 Loading...</span>
+            </div>
+
+            <form id="formRegistro" class="form-grid">
+                <!-- Columna 1 -->
+                <div class="form-group"><label>Item # *</label><input type="text" id="item_number" required placeholder="Ex: Q-0001"></div>
+                <div class="form-group"><label>Issue Date *</label><input type="date" id="issue_date" required></div>
+                <div class="form-group"><label>Claim Due Date</label><input type="date" id="claim_due_date"></div>
+                <div class="form-group"><label>OEM / AM</label><select id="oem_am"><option value="">Select</option><option value="OEM">OEM</option><option value="AM">AM</option></select></div>
+                <div class="form-group"><label>Claim #</label><input type="text" id="claim_number" placeholder="Ej: 185299"></div>
+                <div class="form-group"><label>Claim Type</label><select id="claim_type"><option value="">Select</option><option value="Formal">Formal</option><option value="Informal">Informal</option></select></div>
+                <div class="form-group"><label>Customer Name</label><input type="text" id="customer_name"></div>
+                <div class="form-group"><label>Customer Location</label><input type="text" id="customer_location"></div>
+                <div class="form-group"><label>PRP5</label><input type="text" id="prp5"></div>
+                <div class="form-group"><label>Producto</label><input type="text" id="producto"></div>
+                <div class="form-group"><label>Customer PN</label><input type="text" id="customer_pn"></div>
+                <div class="form-group"><label>SMP PN</label><input type="text" id="smp_pn"></div>
+                <div class="form-group"><label>Rejected Qty</label><input type="number" id="rejected_qty" min="0" value="0"></div>
+                <div class="form-group"><label>QE Responsible</label><input type="text" id="qe_responsible"></div>
+                <div class="form-group"><label>Carrier</label><input type="text" id="carrier"></div>
+                <div class="form-group"><label>Tracking #</label><input type="text" id="tracking_number"></div>
+                <div class="form-group"><label>Claim Status</label><select id="claim_status"><option value="Open">Open</option><option value="Close">Close</option></select></div>
+
+                <!-- Columna 2 -->
+                <div class="form-group"><label>Est Sorting cost</label><input type="text" id="est_sorting_cost"></div>
+                <div class="form-group"><label>Accrual #</label><input type="text" id="accrual_number"></div>
+                <div class="form-group"><label>Accrual Amount</label><input type="text" id="accrual_amount"></div>
+                <div class="form-group"><label>Real Sorting</label><input type="text" id="real_sorting"></div>
+                <div class="form-group"><label>RGA No.</label><input type="text" id="rga_number"></div>
+                <div class="form-group"><label>RGA Qty</label><input type="number" id="rga_qty" min="0" value="0"></div>
+                <div class="form-group"><label>RGA Cost</label><input type="text" id="rga_cost"></div>
+                <div class="form-group"><label>Total Cost</label><input type="text" id="total_cost"></div>
+                <div class="form-group"><label>ICA Effective Date</label><input type="date" id="ica_effective_date"></div>
+                <div class="form-group"><label>Analysis Date</label><input type="date" id="analysis_date"></div>
+                <div class="form-group"><label>Cust Portal Updated</label><input type="text" id="cust_portal_updated"></div>
+                <div class="form-group"><label>Cust Portal Approved</label><input type="text" id="cust_portal_approved"></div>
+                <div class="form-group"><label>QMS Date Verification</label><input type="date" id="qms_date_verification"></div>
+                <div class="form-group"><label>QMS Status</label><input type="text" id="qms_status"></div>
+
+                <!-- Campos de texto largos (full width) -->
+                <div class="form-group full"><label>Problem Description</label><textarea id="problem_description" rows="3"></textarea></div>
+                <div class="form-group full"><label>Containment Actions</label><textarea id="containment_actions" rows="3"></textarea></div>
+                <div class="form-group full"><label>Analysis Result</label><textarea id="analysis_result" rows="2"></textarea></div>
+                <div class="form-group full"><label>Root cause 5 whys Ocurrence</label><textarea id="root_cause_5whys_ocurrence" rows="2"></textarea></div>
+                <div class="form-group full"><label>Root Cause Category 5M</label><textarea id="root_cause_category_5m" rows="2"></textarea></div>
+                <div class="form-group full"><label>Root cause 5 whys Detection</label><textarea id="root_cause_5whys_detection" rows="2"></textarea></div>
+                <div class="form-group full"><label>O-PCA & D-PCA (What,Who,When)</label><textarea id="opca_dpca" rows="2"></textarea></div>
+                <div class="form-group full"><label>D3 ICA</label><textarea id="d3_ica" rows="1"></textarea></div>
+                <div class="form-group full"><label>D4 RC</label><textarea id="d4_rc" rows="1"></textarea></div>
+                <div class="form-group full"><label>D5 PCA</label><textarea id="d5_pca" rows="1"></textarea></div>
+                <div class="form-group full"><label>D6 PCA C</label><textarea id="d6_pca_c" rows="1"></textarea></div>
+                <div class="form-group full"><label>D7 R-PCA</label><textarea id="d7_r_pca" rows="1"></textarea></div>
+                <div class="form-group full"><label>Comments</label><textarea id="comments" rows="3"></textarea></div>
+
+                <button type="submit" class="btn-submit full">💾 SAVE RECORD</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+
+
+        const user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) window.location.href = "login.html";
+        document.getElementById('userDisplay').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+        // Verificar permiso para crear
+        if (user.usuario !== 'admin' && !user.permisos?.quejas_crear) {
+            alert("No permission to create claims.");
+            window.location.href = "quejas.html";
+        }
+
+        let suggestedItemNumber = null;
+
+        // Obtener siguiente Item # disponible
+        async function getNextItemNumber() {
+            try {
+                document.getElementById('loading-suggestion').style.display = 'inline-block';
+                const resp = await /* FIREBASE TODO: fetch(`${API_URL}/quejas/next-item`) */;
+                const data = await resp.json();
+                if (data.success) {
+                    suggestedItemNumber = data.next_item;
+                    document.getElementById('suggested-item').textContent = suggestedItemNumber;
+                    document.getElementById('item-suggestion').style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Error getting next item:", error);
+            } finally {
+                document.getElementById('loading-suggestion').style.display = 'none';
+            }
+        }
+
+        window.useSuggestedItem = function() {
+            if (suggestedItemNumber) {
+                document.getElementById('item_number').value = suggestedItemNumber;
+            }
+        };
+
+        // Verificar si un Item # ya existe
+        async function checkItemExists(itemNumber) {
+            if (!itemNumber) return false;
+            const resp = await /* FIREBASE TODO: fetch(`${API_URL}/quejas/exists?item=${encodeURIComponent(itemNumber)}`) */;
+            const data = await resp.json();
+            return data.success && data.exists;
+        }
+
+        document.getElementById('formRegistro').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.querySelector('.btn-submit');
+            
+            // ══════════════════════════════════════════════════════════
+            // TODO: FILE UPLOAD - Files go to GitHub
+            // Example flow:
+            // 1. Get file from input: const file = document.getElementById('fileInput').files[0];
+            // 2. Upload to GitHub via API:
+            //    POST https://api.github.com/repos/{owner}/{repo}/contents/{path}
+            //    Headers: { Authorization: 'token YOUR_PAT', 'Content-Type': 'application/json' }
+            //    Body: { message: 'Upload file', content: btoa(fileContent) }
+            // 3. Save returned GitHub URL to Firestore document
+            // ══════════════════════════════════════════════════════════
+            btn.disabled = true; btn.textContent = "Saving...";
+
+            const itemNumber = document.getElementById('item_number').value.trim();
+            if (!itemNumber) { alert("Item # is required"); btn.disabled=false; btn.textContent="💾 SAVE RECORD"; return; }
+
+            // Verificar si ya existe
+            if (await checkItemExists(itemNumber)) {
+                alert("❌ Item # already exists.");
+                btn.disabled=false; btn.textContent="💾 SAVE RECORD";
+                return;
+            }
+
+            // Recolectar datos del formulario
+            const payload = {
+                item_number: itemNumber,
+                issue_date: document.getElementById('issue_date').value,
+                month: document.getElementById('issue_date').value ? new Date(document.getElementById('issue_date').value).getMonth()+1 : '',
+                claim_due_date: document.getElementById('claim_due_date').value,
+                oem_am: document.getElementById('oem_am').value,
+                claim_number: document.getElementById('claim_number').value.trim(),
+                claim_type: document.getElementById('claim_type').value,
+                customer_name: document.getElementById('customer_name').value.trim(),
+                customer_location: document.getElementById('customer_location').value.trim(),
+                prp5: document.getElementById('prp5').value.trim(),
+                producto: document.getElementById('producto').value.trim(),
+                customer_pn: document.getElementById('customer_pn').value.trim(),
+                smp_pn: document.getElementById('smp_pn').value.trim(),
+                rejected_qty: parseInt(document.getElementById('rejected_qty').value) || 0,
+                problem_description: document.getElementById('problem_description').value.trim(),
+                qe_responsible: document.getElementById('qe_responsible').value.trim(),
+                containment_actions: document.getElementById('containment_actions').value.trim(),
+                ica_effective_date: document.getElementById('ica_effective_date').value,
+                analysis_result: document.getElementById('analysis_result').value.trim(),
+                analysis_date: document.getElementById('analysis_date').value,
+                root_cause_5whys_ocurrence: document.getElementById('root_cause_5whys_ocurrence').value.trim(),
+                root_cause_category_5m: document.getElementById('root_cause_category_5m').value.trim(),
+                root_cause_5whys_detection: document.getElementById('root_cause_5whys_detection').value.trim(),
+                opca_dpca: document.getElementById('opca_dpca').value.trim(),
+                carrier: document.getElementById('carrier').value.trim(),
+                tracking_number: document.getElementById('tracking_number').value.trim(),
+                claim_status: document.getElementById('claim_status').value,
+                est_sorting_cost: document.getElementById('est_sorting_cost').value.trim(),
+                accrual_number: document.getElementById('accrual_number').value.trim(),
+                accrual_amount: document.getElementById('accrual_amount').value.trim(),
+                real_sorting: document.getElementById('real_sorting').value.trim(),
+                rga_number: document.getElementById('rga_number').value.trim(),
+                rga_qty: parseInt(document.getElementById('rga_qty').value) || 0,
+                rga_cost: document.getElementById('rga_cost').value.trim(),
+                total_cost: document.getElementById('total_cost').value.trim(),
+                d3_ica: document.getElementById('d3_ica').value.trim(),
+                d4_rc: document.getElementById('d4_rc').value.trim(),
+                d5_pca: document.getElementById('d5_pca').value.trim(),
+                d6_pca_c: document.getElementById('d6_pca_c').value.trim(),
+                d7_r_pca: document.getElementById('d7_r_pca').value.trim(),
+                cust_portal_updated: document.getElementById('cust_portal_updated').value.trim(),
+                cust_portal_approved: document.getElementById('cust_portal_approved').value.trim(),
+                comments: document.getElementById('comments').value.trim(),
+                qms_date_verification: document.getElementById('qms_date_verification').value,
+                qms_status: document.getElementById('qms_status').value.trim(),
+                usuario: user.usuario
+            };
+
+            try {
+                const resp = await /* FIREBASE TODO: fetch(`${API_URL}/quejas`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(payload) */
+                });
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+                alert("✅ Record saved successfully");
+                window.location.href = "quejas.html";
+            } catch(err) {
+                alert("❌ Error: " + err.message);
+                btn.disabled=false; btn.textContent="💾 SAVE RECORD";
+            }
+        };
+
+        getNextItemNumber();
+    </script>
+</body>
+</html>

@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.bg-blue {
+            background: #eaf0fb;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+        }
+        .vc2-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            background: linear-gradient(to right, #003366, #0056a9);
+        }
+        .vc2-header {
+            color: white;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+            width: 100%;
+            border-bottom: 3px solid #0099cc;
+        }
+        .dashboard-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .top-bar {
+            background: white;
+            border-radius: 8px;
+            padding: 12px 20px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: opacity 0.15s;
+        }
+        .btn:hover {
+            opacity: 0.88;
+        }
+        .btn-back {
+            background: #2c3e50;
+            color: white;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-left: 6px solid #0099cc;
+            transition: transform 0.2s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,51,102,0.15);
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .card-header h3 {
+            margin: 0;
+            font-size: 18px;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        .card-header .icon {
+            font-size: 28px;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 8px;
+        }
+        .total-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #2c3e50;
+            margin: 12px 0 4px;
+            font-weight: 600;
+        }
+        .progress-bar-bg {
+            background: #ecf0f1;
+            height: 20px;
+            border-radius: 30px;
+            overflow: hidden;
+            margin: 5px 0 10px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+         
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #3498db, #5faee3);
+            height: 100%;
+            width: 0%;
+            border-radius: 30px;
+            transition: width 0.6s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        .progress-bar-fill.orange {
+            background: linear-gradient(90deg, #f39c12, #f5b041);
+        }
+        .progress-bar-fill.green {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+        }
+        .progress-bar-fill.red {
+            background: linear-gradient(90deg, #e74c3c, #ec7063);
+        }
+        .progress-bar-fill.purple {
+            background: linear-gradient(90deg, #9b59b6, #af7ac5);
+        }
+        .sub-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: #34495e;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .sub-stat {
+            background: #f8f9fa;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border-left: 3px solid #3498db;
+        }
+        .sub-stat span {
+            font-weight: bold;
+            margin-right: 4px;
+        }
+        .last-update {
+            text-align: right;
+            font-size: 11px;
+            color: #95a5a6;
+            margin-top: 12px;
+        }
+        /* Rankings */
+        .rankings-section {
+            margin-top: 40px;
+        }
+        .rankings-section h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #0099cc;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+        }
+        .rankings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+        .ranking-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-top: 4px solid #f39c12;
+        }
+        .ranking-card h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .ranking-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .ranking-list li {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 13px;
+        }
+        .ranking-list li:last-child {
+            border-bottom: none;
+        }
+        .ranking-name {
+            font-weight: 600;
+            color: #2c3e50;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+        .ranking-count {
+            background: #3498db;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .corporate-footer {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: rgba(255,255,255,0.85);
+            text-align: center;
+            padding: 14px;
+            font-size: 12px;
+            margin-top: 40px;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            font-size: 16px;
+            color: #2c3e50;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-blue">
+    <!-- Corporate header (no authentication, just aesthetics) -->
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Logo" onerror="this.src='https://via.placeholder.com/150?text=SMP'">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Public Dashboard</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <!-- VC2 Banner -->
+    <div class="vc2-container">
+        <div class="vc2-header">📊 Dashboard</div>
+    </div>
+    <header></header>
+
+    <div class="dashboard-wrapper">
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="history.back()">← GO BACK</button>
+            <button class="btn btn-back" onclick="location.href='inicio.html'">🏠 HOME</button>
+            <span style="margin-left:auto; font-size:13px; color:#7f8c8d;" id="lastRefresh">Loading...</span>
+        </div>
+
+        <!-- Progress cards container (filled by JS) -->
+        <div id="cardsContainer" class="stats-grid">
+            <div class="loading">
+                <div class="spinner"></div>
+            </div>
+        </div>
+
+        <!-- Rankings section (filled by JS) -->
+        <div id="rankingsSection" class="rankings-section" style="display: none;">
+            <h2>🏆 Top Rankings</h2>
+            <div class="rankings-grid" id="rankingsGrid"></div>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track v3.0 — Progress Dashboard<br>
+        <span style="font-size:11px;">© 2026 - All rights reserved</span>
+    </div>
+
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        (function() {
+            // Display current date
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+
+            // Last refresh element
+            const lastRefreshSpan = document.getElementById('lastRefresh');
+
+            function setLastRefresh() {
+                lastRefreshSpan.textContent = 'Last update: ' + new Date().toLocaleTimeString();
+            }
+
+            // -------------------------------------------------------------
+            // Metric calculations for each module
+            // -------------------------------------------------------------
+
+            // PPAP: total, and average completion of 18 processes
+            function computePPAPMetrics(productos) {
+                const total = productos.length;
+                if (total === 0) return { total, avgCompletion: 0, statusCounts: {} };
+
+                const ppapProcessFields = [
+                    "1 Design records", "2 ECN document", "3 Customer eng approval", "4 Design FMEA",
+                    "5 Process Flow Diagram", "6 PFMEA", "7 Control Plan", "8 MSA Studies",
+                    "9 Dimensional results", "10 Material, performance test result",
+                    "11 Initial Process Studies", "12 Qualify Lab Documentation",
+                    "13 Appereance Approval Report", "14 Sample product", "15 Checking Aids",
+                    "16 Record of compliance", "17 Bulk material checklist", "18 PSW (Full or Interim)"
+                ];
+
+                let totalCompleted = 0;
+                productos.forEach(p => {
+                    ppapProcessFields.forEach(field => {
+                        const val = p[field];
+                        if (val && val.toString().trim() !== '' && val.toString().trim().toUpperCase() !== 'N/A') {
+                            totalCompleted++;
+                        }
+                    });
+                });
+                const avgCompletion = (totalCompleted / (total * ppapProcessFields.length)) * 100;
+
+                const statusCounts = {};
+                productos.forEach(p => {
+                    const est = (p["PPAP overall status"] || p["Estatus"] || 'NO STATUS').toUpperCase();
+                    statusCounts[est] = (statusCounts[est] || 0) + 1;
+                });
+
+                return { total, avgCompletion, statusCounts };
+            }
+
+            // Calibration: total, valid, expiring soon, expired
+            function computeCalibracionesMetrics(calibraciones) {
+                const total = calibraciones.length;
+                let vigentes = 0, porVencer = 0, vencidos = 0;
+
+                function getStatus(fechaVenc) {
+                    if (!fechaVenc) return 'sin-fecha';
+                    const hoy = new Date();
+                    const venc = new Date(fechaVenc);
+                    if (isNaN(venc.getTime())) return 'sin-fecha';
+                    const diff = venc - hoy;
+                    const dias = Math.ceil(diff / (1000 * 60 * 60 * 24));
+                    if (dias < 0) return 'vencido';
+                    if (dias <= 30) return 'por-vencer';
+                    return 'vigente';
+                }
+
+                calibraciones.forEach(c => {
+                    const estado = getStatus(c.VENCIMIENTO_CALIBRACION || c.Vencimiento);
+                    if (estado === 'vigente') vigentes++;
+                    else if (estado === 'por-vencer') porVencer++;
+                    else if (estado === 'vencido') vencidos++;
+                });
+
+                const pctVigentes = total ? (vigentes / total) * 100 : 0;
+                return { total, vigentes, porVencer, vencidos, pctVigentes };
+            }
+
+            // Deviations: total, released, not released, status
+            function computeDesviacionesMetrics(desviaciones) {
+                const total = desviaciones.length;
+                let liberadas = 0, noLiberadas = 0;
+                let iniciado = 0, finalizado = 0;
+
+                desviaciones.forEach(d => {
+                    const lib = d.Liberada || d.Released || 'NO';
+                    if (lib === 'SI') liberadas++; else noLiberadas++;
+
+                    const st = d.Status || 'Iniciado';
+                    if (st === 'Finalizado') finalizado++; else iniciado++;
+                });
+
+                const pctLiberadas = total ? (liberadas / total) * 100 : 0;
+                return { total, liberadas, noLiberadas, iniciado, finalizado, pctLiberadas };
+            }
+
+            // Claims: total, open, expired, closed
+            function computeQuejasMetrics(quejas) {
+                const total = quejas.length;
+                let abiertas = 0, expiradas = 0, cerradas = 0;
+
+                function isExpired(q) {
+                    if (q.claim_status !== 'Open') return false;
+                    if (!q.claim_due_date) return false;
+                    return new Date(q.claim_due_date) < new Date();
+                }
+
+                quejas.forEach(q => {
+                    if (q.claim_status === 'Close') {
+                        cerradas++;
+                    } else if (isExpired(q)) {
+                        expiradas++;
+                    } else {
+                        abiertas++;
+                    }
+                });
+
+                const pctCerradas = total ? (cerradas / total) * 100 : 0;
+                return { total, abiertas, expiradas, cerradas, pctCerradas };
+            }
+
+            // CN: total, started, finished
+            function computeCNMetrics(cnList) {
+                const total = cnList.length;
+                let iniciados = 0, finalizados = 0;
+                cnList.forEach(cn => {
+                    if (cn.status === 'Finalizado') finalizados++; else iniciados++;
+                });
+                const pctFinalizados = total ? (finalizados / total) * 100 : 0;
+                return { total, iniciados, finalizados, pctFinalizados };
+            }
+
+            // DNCARS: direct records and pending requests
+            function computeDNCARSMetrics(dncars, solicitudes) {
+                const totalRegistros = dncars.length;
+                const solicitudesPendientes = solicitudes.filter(s => s.estado === 'PENDIENTE').length;
+                const solicitudesAprobadas = solicitudes.filter(s => s.estado === 'APROBADA').length;
+                const solicitudesRechazadas = solicitudes.filter(s => s.estado === 'RECHAZADA').length;
+                const totalSolicitudes = solicitudes.length;
+
+                const pctSolicitudesAprobadas = totalSolicitudes ? (solicitudesAprobadas / totalSolicitudes) * 100 : 0;
+
+                return {
+                    totalRegistros,
+                    solicitudesPendientes,
+                    solicitudesAprobadas,
+                    solicitudesRechazadas,
+                    totalSolicitudes,
+                    pctSolicitudesAprobadas
+                };
+            }
+
+            // -------------------------------------------------------------
+            // Rankings
+            // -------------------------------------------------------------
+
+            // Top 5 suppliers with most PPAPs (using New Supplier or Actual supplier)
+            function getTopProveedoresPPAP(productos) {
+                const conteo = new Map();
+                productos.forEach(p => {
+                    let prov = p["New Supplier"] || p["Actual supplier"];
+                    if (prov && prov.toString().trim() !== '' && prov.toString().toLowerCase() !== 'no info') {
+                        prov = prov.toString().trim();
+                        conteo.set(prov, (conteo.get(prov) || 0) + 1);
+                    }
+                });
+                return Array.from(conteo.entries())
+                    .map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 5);
+            }
+
+            // Top 5 part numbers with most DNCARS
+            function getTopPartNumbersDNCARS(dncars) {
+                const conteo = new Map();
+                dncars.forEach(d => {
+                    let part = d["Part Number"];
+                    if (part && part.toString().trim() !== '') {
+                        part = part.toString().trim();
+                        conteo.set(part, (conteo.get(part) || 0) + 1);
+                    }
+                });
+                return Array.from(conteo.entries())
+                    .map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 5);
+            }
+
+            // Top 5 areas (PRP5) with most deviations
+            function getTopAreasDesviaciones(desviaciones) {
+                const conteo = new Map();
+                desviaciones.forEach(d => {
+                    let area = d.Area || d.PRP5;
+                    if (area && area.toString().trim() !== '') {
+                        area = area.toString().trim();
+                        conteo.set(area, (conteo.get(area) || 0) + 1);
+                    }
+                });
+                return Array.from(conteo.entries())
+                    .map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 5);
+            }
+
+            // Top 5 products (field "producto") with most claims
+            function getTopProductosQuejas(quejas) {
+                const conteo = new Map();
+                quejas.forEach(q => {
+                    let prod = q.producto;
+                    if (prod && prod.toString().trim() !== '') {
+                        prod = prod.toString().trim();
+                        conteo.set(prod, (conteo.get(prod) || 0) + 1);
+                    }
+                });
+                return Array.from(conteo.entries())
+                    .map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count)
+                    .slice(0, 5);
+            }
+
+            // Render rankings
+            function renderRankings(rankings) {
+                const section = document.getElementById('rankingsSection');
+                const grid = document.getElementById('rankingsGrid');
+                grid.innerHTML = '';
+
+                // Card 1: Suppliers with most PPAPs
+                if (rankings.topProveedoresPPAP.length) {
+                    grid.innerHTML += `
+                        <div class="ranking-card">
+                            <h3>🏭 Top PPAP Suppliers</h3>
+                            <ul class="ranking-list">
+                                ${rankings.topProveedoresPPAP.map(item => `
+                                    <li><span class="ranking-name" title="${item.name}">${item.name}</span><span class="ranking-count">${item.count}</span></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Card 2: Part numbers with most DNCARS
+                if (rankings.topPartNumbersDNCARS.length) {
+                    grid.innerHTML += `
+                        <div class="ranking-card">
+                            <h3>📋 Top Supplier Claims Part Numbers</h3>
+                            <ul class="ranking-list">
+                                ${rankings.topPartNumbersDNCARS.map(item => `
+                                    <li><span class="ranking-name" title="${item.name}">${item.name}</span><span class="ranking-count">${item.count}</span></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Card 3: Areas with most deviations
+                if (rankings.topAreasDesviaciones.length) {
+                    grid.innerHTML += `
+                        <div class="ranking-card">
+                            <h3>⚠️ Top Deviation Areas</h3>
+                            <ul class="ranking-list">
+                                ${rankings.topAreasDesviaciones.map(item => `
+                                    <li><span class="ranking-name" title="${item.name}">${item.name}</span><span class="ranking-count">${item.count}</span></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                // Card 4: Products with most claims
+                if (rankings.topProductosQuejas.length) {
+                    grid.innerHTML += `
+                        <div class="ranking-card">
+                            <h3>📢 Top Claimed Products</h3>
+                            <ul class="ranking-list">
+                                ${rankings.topProductosQuejas.map(item => `
+                                    <li><span class="ranking-name" title="${item.name}">${item.name}</span><span class="ranking-count">${item.count}</span></li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+
+                if (grid.children.length > 0) {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            }
+
+            // -------------------------------------------------------------
+            // Render progress cards
+            // -------------------------------------------------------------
+            function renderCards(metrics, rankings) {
+                const container = document.getElementById('cardsContainer');
+                container.innerHTML = ''; // remove loading
+
+                // PPAP
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-header"><span class="icon">📦</span><h3>PPAP</h3></div>
+                        <div class="total-row"><span>Total Records</span><span class="total-number">${metrics.ppap.total}</span></div>
+                        <div class="progress-label"><span>Documentation Complete</span><span>${metrics.ppap.avgCompletion.toFixed(1)}%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width: ${metrics.ppap.avgCompletion}%;"></div></div>
+                        <div class="sub-stats">
+                            ${Object.entries(metrics.ppap.statusCounts).map(([k, v]) => `<div class="sub-stat"><span>${k}:</span> ${v}</div>`).join('')}
+                        </div>
+                    </div>
+                `;
+
+                // Calibration
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-header"><span class="icon">🔧</span><h3>Calibration</h3></div>
+                        <div class="total-row"><span>Total Equipment</span><span class="total-number">${metrics.calibraciones.total}</span></div>
+                        <div class="progress-label"><span>Valid</span><span>${metrics.calibraciones.pctVigentes.toFixed(1)}%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${metrics.calibraciones.pctVigentes}%;"></div></div>
+                        <div class="sub-stats">
+                            <div class="sub-stat"><span>✅ Valid:</span> ${metrics.calibraciones.vigentes}</div>
+                            <div class="sub-stat"><span>⚠️ Expiring Soon:</span> ${metrics.calibraciones.porVencer}</div>
+                            <div class="sub-stat"><span>❌ Expired:</span> ${metrics.calibraciones.vencidos}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Deviations
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-header"><span class="icon">⚠️</span><h3>Deviations</h3></div>
+                        <div class="total-row"><span>Total</span><span class="total-number">${metrics.desviaciones.total}</span></div>
+                        <div class="progress-label"><span>Released (YES)</span><span>${metrics.desviaciones.pctLiberadas.toFixed(1)}%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill orange" style="width: ${metrics.desviaciones.pctLiberadas}%;"></div></div>
+                        <div class="sub-stats">
+                            <div class="sub-stat"><span>✅ Released:</span> ${metrics.desviaciones.liberadas}</div>
+                            <div class="sub-stat"><span>❌ Not Released:</span> ${metrics.desviaciones.noLiberadas}</div>
+                            <div class="sub-stat"><span>🟡 Started:</span> ${metrics.desviaciones.iniciado}</div>
+                            <div class="sub-stat"><span>🟢 Finished:</span> ${metrics.desviaciones.finalizado}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Claims
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-header"><span class="icon">📢</span><h3>Claims</h3></div>
+                        <div class="total-row"><span>Total</span><span class="total-number">${metrics.quejas.total}</span></div>
+                        <div class="progress-label"><span>Closed</span><span>${metrics.quejas.pctCerradas.toFixed(1)}%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill green" style="width: ${metrics.quejas.pctCerradas}%;"></div></div>
+                        <div class="sub-stats">
+                            <div class="sub-stat"><span>🟡 Open:</span> ${metrics.quejas.abiertas}</div>
+                            <div class="sub-stat"><span>🔴 Expired:</span> ${metrics.quejas.expiradas}</div>
+                            <div class="sub-stat"><span>✅ Closed:</span> ${metrics.quejas.cerradas}</div>
+                        </div>
+                    </div>
+                `;
+
+                // CN (Change Notices)
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-header"><span class="icon">🗃️</span><h3>DC (Document Control)</h3></div>
+                        <div class="total-row"><span>Total</span><span class="total-number">${metrics.cn.total}</span></div>
+                        <div class="progress-label"><span>Finished</span><span>${metrics.cn.pctFinalizados.toFixed(1)}%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill purple" style="width: ${metrics.cn.pctFinalizados}%;"></div></div>
+                        <div class="sub-stats">
+                            <div class="sub-stat"><span>🟡 Started:</span> ${metrics.cn.iniciados}</div>
+                            <div class="sub-stat"><span>✅ Finished:</span> ${metrics.cn.finalizados}</div>
+                        </div>
+                    </div>
+                `;
+
+                // DNCARS
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="card-header"><span class="icon">📦</span><h3>Supplier Claims</h3></div>
+                        <div class="total-row"><span>Records</span><span class="total-number">${metrics.dncars.totalRegistros}</span></div>
+                        <div class="total-row"><span>Total Requests</span><span class="total-number">${metrics.dncars.totalSolicitudes}</span></div>
+                        <div class="progress-label"><span>Approved Requests</span><span>${metrics.dncars.pctSolicitudesAprobadas.toFixed(1)}%</span></div>
+                        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: ${metrics.dncars.pctSolicitudesAprobadas}%;"></div></div>
+                        <div class="sub-stats">
+                            <div class="sub-stat"><span>⏳ Pending:</span> ${metrics.dncars.solicitudesPendientes}</div>
+                            <div class="sub-stat"><span>✅ Approved:</span> ${metrics.dncars.solicitudesAprobadas}</div>
+                            <div class="sub-stat"><span>❌ Rejected:</span> ${metrics.dncars.solicitudesRechazadas}</div>
+                        </div>
+                    </div>
+                `;
+
+                // Render rankings
+                renderRankings(rankings);
+                setLastRefresh();
+            }
+
+            // -------------------------------------------------------------
+            // Data loading
+            // -------------------------------------------------------------
+            async function loadAllData() {
+                try {
+                    const [
+                        prodResp, calResp, desvResp, quejasResp, cnResp,
+                        dncarsResp, solicitudesResp
+                    ] = await Promise.all([
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/productos`) */,
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/calibraciones`) */,
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/desviaciones`) */,
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/quejas`) */,
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/cn`) */,
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/dncars`) */,
+                        /* TODO: replace with Firebase - fetch(`${API_URL}/dncars/solicitudes`) */
+                    ]);
+
+                    const productos    = await prodResp.json();
+                    const calibraciones = await calResp.json();
+                    const desviaciones  = await desvResp.json();
+                    const quejas        = await quejasResp.json();
+                    const cn            = await cnResp.json();
+                    const dncars        = await dncarsResp.json();
+                    const solicitudes   = await solicitudesResp.json();
+
+                    if (!productos.success) throw new Error(productos.message);
+                    if (!calibraciones.success) throw new Error(calibraciones.message);
+                    if (!desviaciones.success) throw new Error(desviaciones.message);
+                    if (!quejas.success) throw new Error(quejas.message);
+                    if (!cn.success) throw new Error(cn.message);
+                    if (!dncars.success) throw new Error(dncars.message);
+                    if (!solicitudes.success) throw new Error(solicitudes.message);
+
+                    const prodList = productos.productos || productos.data || [];
+                    const calList = calibraciones.data || [];
+                    const desvList = desviaciones.data || [];
+                    const quejasList = quejas.data || [];
+                    const cnList = cn.data || [];
+                    const dncarsList = dncars.data || [];
+                    const solicitudesList = solicitudes.data || [];
+
+                    const metrics = {
+                        ppap: computePPAPMetrics(prodList),
+                        calibraciones: computeCalibracionesMetrics(calList),
+                        desviaciones: computeDesviacionesMetrics(desvList),
+                        quejas: computeQuejasMetrics(quejasList),
+                        cn: computeCNMetrics(cnList),
+                        dncars: computeDNCARSMetrics(dncarsList, solicitudesList)
+                    };
+
+                    const rankings = {
+                        topProveedoresPPAP: getTopProveedoresPPAP(prodList),
+                        topPartNumbersDNCARS: getTopPartNumbersDNCARS(dncarsList),
+                        topAreasDesviaciones: getTopAreasDesviaciones(desvList),
+                        topProductosQuejas: getTopProductosQuejas(quejasList)
+                    };
+
+                    renderCards(metrics, rankings);
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    document.getElementById('cardsContainer').innerHTML = `
+                        <div style="grid-column:1/-1; text-align:center; padding:50px; color:#e74c3c;">
+                            <h3>Error loading data</h3>
+                            <p>${error.message}</p>
+                            <button class="btn btn-back" onclick="location.reload()">Retry</button>
+                        </div>
+                    `;
+                }
+            }
+
+            loadAllData();
+        })();
+    </script>
+</body>
+</html>

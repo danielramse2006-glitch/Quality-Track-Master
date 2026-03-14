@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New CN - Seleccionar Tipo</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.bg-blue { background: #eaf0fb; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .vc2-header { color: white; text-align: center; padding: 12px 0; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; width: 100%; border-bottom: 3px solid #0099cc; }
+        .cn-wrapper { max-width: 800px; margin: 0 auto; padding: 20px; }
+        .top-bar { background: white; border-radius: 8px; padding: 12px 20px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-back { background: #2c3e50; color: white; }
+        .content-card { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .section-title { border-bottom: 2px solid #0099cc; padding-bottom: 10px; color: #2c3e50; margin-top: 0; font-size: 18px; }
+        .tipo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .tipo-card { background: #f8f9fa; border: 2px solid #e0e0e0; border-radius: 8px; padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s; }
+        .tipo-card:hover { border-color: #0099cc; background: #e3f2fd; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .tipo-card h3 { margin: 0 0 8px; color: #2c3e50; }
+        .tipo-card p { margin: 0; font-size: 12px; color: #7f8c8d; }
+        .corporate-footer { background: linear-gradient(to right, #003366, #0056a9); color: rgba(255,255,255,0.85); text-align: center; padding: 14px; font-size: 12px; margin-top: 30px; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container"><img src="logos/logo_smp.png" alt="SMP Logo"></div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Usuario Demo</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+    <div class="vc2-container"><div class="vc2-header">🗃️ Document Control Management System</div></div>
+    <header><h1>New Record Document Control </h1></header>
+
+    <div class="cn-wrapper">
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="location.href='index2.html'">← GO BACK</button>
+        </div>
+        <div class="content-card">
+            <h3 class="section-title">➕ Nuevo CN — Selecciona el tipo de documento</h3>
+            <div class="tipo-grid">
+                <div class="tipo-card" onclick="location.href='nuevo_ayuda_visual.html'">
+                    <h3>🖼️ Ayuda visual</h3>
+                    <p>AV</p>
+                </div>
+                <div class="tipo-card" onclick="location.href='nuevo_instruccion_operador.html'">
+                    <h3>📋 Instrucción al operador</h3>
+                    <p>IO</p>
+                </div>
+                <div class="tipo-card" onclick="location.href='nuevo_setup.html'">
+                    <h3>🔧 Setup</h3>
+                    <p>SET</p>
+                </div>
+                <div class="tipo-card" onclick="location.href='nuevo_instruccion_maquina.html'">
+                    <h3>⚙️ Instrucción al operador Maquina</h3>
+                    <p>IOM</p>
+                </div>
+                <div class="tipo-card" onclick="location.href='nuevo_control_plan.html'">
+                    <h3>📊 Control plan</h3>
+                    <p>CP</p>
+                </div>
+                <div class="tipo-card" onclick="location.href='nuevo_pfmea.html'">
+                    <h3>📈 PFMEA</h3>
+                    <p>PFMEA</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+    </script>
+</body>
+</html>

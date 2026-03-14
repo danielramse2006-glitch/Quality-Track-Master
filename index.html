@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Master Track - Home</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+    <style>
+        .table-wrapper { 
+            max-height: 600px; 
+            overflow-y: auto; 
+            border: 1px solid #ddd; 
+            background: white; 
+            border-radius: 8px; 
+        }
+        
+        #btnUsuarios, #btnHistorial, #btnRegistrar, #btnActualizar, #btnEliminar, #btnConsultas, #btnComentarios, #btnFiltros { 
+            display: none; 
+        }
+
+        .vc2-header {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: white;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+            border-bottom: 3px solid #0099cc;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Clase para columnas con ancho reducido (solo para PRP5/Area) */
+        .col-fixed {
+            width: 2%;
+            word-wrap: break-word;
+            white-space: normal;
+            padding: 2px 2px;
+        }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+    
+    <div class="vc2-container">
+          <div class="vc2-header">PPAP Management System</div>
+    </div>
+    <header></header>
+    
+    <div class="main-container">
+        <nav class="side-menu">
+            <button id="btnUsuarios" onclick="location.href='usuarios.html'" style="background: #f1c40f; color: #333;">
+                ⚙️ USER MANAGEMENT <span class="permission-badge">ADMIN</span>
+            </button>
+            <button id="btnHistorial" onclick="location.href='historial.html'" style="background: #8e44ad; color: white;">
+                📋 FULL HISTORY <span class="permission-badge">ADMIN</span>
+            </button>
+            <button id="btnConsultas" onclick="location.href='consultas.html'">
+                🔍 QUERIES
+            </button>
+            <button id="btnFiltros" onclick="location.href='filtros.html'">
+                📊 FILTERS & STATS
+            </button>
+            <button id="btnComentarios" onclick="location.href='comentarios.html'">
+                ✏️ EDIT COMMENTS
+            </button>
+            <button id="btnRegistrar" onclick="location.href='registro.html'">
+                📝 NEW 
+            </button>
+            <button id="btnActualizar" onclick="location.href='actualizar.html'">
+                🔄 UPDATE
+            </button>
+            <button id="btnEliminar" onclick="location.href='eliminar.html'">
+                🗑️ DELETE
+            </button>
+            <div style="margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; font-size: 11px; color: #666;">
+                <div style="font-weight: bold; margin-bottom: 5px;">👤 User: <span id="current-user"></span></div>
+                <div id="user-permissions" style="font-size: 10px;"></div>
+            </div>
+            <button onclick="location.href='inicio.html'" style="background: #2c3e50; color: white; margin-top: 10px; border:none; cursor:pointer; padding:14px; border-radius:8px; width:100%; font-weight:bold; letter-spacing:1px;">
+                ← GO BACK
+            </button>
+            <button id="btnSalir" style="background: #c0392b; color: white; margin-top: 10px; border:none; cursor:pointer; padding:14px; border-radius:8px;">
+                LOG OUT
+            </button>
+        </nav>
+        
+        <section class="content" style="flex:1; display: flex; flex-direction: column;">
+            <input type="text" id="mainSearch" placeholder="Search by Item # or Part Number..." style="width:100%; padding:12px; margin-bottom:15px; border-radius:5px; border:none;">
+            
+            <div class="table-wrapper">
+                <table id="tabla-prod">
+                    <thead><tr id="table-head"></tr></thead>
+                    <tbody id="inventory-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div id="modalReporte" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.85); z-index:9999; overflow-y:auto;">
+        <div style="background:white; width:95%; max-width:850px; margin:20px auto; padding:10px; border-radius:8px;">
+            <div id="reporte-print-area" style="padding:30px; color:black; font-family: Arial, sans-serif;">
+                <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:4px solid #2c3e50; padding-bottom:10px; margin-bottom:15px;">
+                    <div>
+                        <h1 style="margin:0; color:#2c3e50; font-size:22px;">PPAP TECHNICAL REPORT</h1>
+                        <p style="margin:0; color:#7f8c8d; font-size:11px; font-weight:bold;">MASTER TRACK SYSTEM</p>
+                    </div>
+                    <div id="rep-fecha" style="font-size:12px; font-weight:bold;"></div>
+                </div>
+                <div id="rep-data-main" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;"></div>
+                <h3 style="background:#2c3e50; color:white; padding:6px; margin-top:20px; font-size:14px;">DOCUMENTATION CHECKLIST</h3>
+                <div id="rep-data-ppap" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; font-size:11px; background:#f8f9fa; padding:10px;"></div>
+            </div>
+            <div style="margin:15px; display:flex; gap:10px;">
+                <button id="btnDescargarPDF" style="flex:2; padding:15px; background:#27ae60; color:white; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">📥 DOWNLOAD PDF</button>
+                <button onclick="document.getElementById('modalReporte').style.display='none'" style="flex:1; padding:15px; background:#e74c3c; color:white; border:none; border-radius:6px; cursor:pointer;">CLOSE</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="fullTextModal" class="full-text-modal">
+        <div class="full-text-content">
+            <button class="close-modal" onclick="closeFullTextModal()">×</button>
+            <h3 id="modalTitle" style="border-bottom: 2px solid #3498db; padding-bottom:10px; color: #2c3e50;">Full Text View</h3>
+            <div id="modalBody" class="modal-text" style="margin: 20px 0;"></div>
+            <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; font-size: 11px; color: #7f8c8d;">
+                Item #: <strong id="modalItemNumber"></strong>
+            </div>
+        </div>
+    </div>
+
+    <div id="pdfViewerModal" class="pdf-viewer-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000;">
+        <div style="background:white; width:95%; height:95%; margin:auto; margin-top:20px; border-radius:8px; position:relative;">
+            <button onclick="document.getElementById('pdfViewerModal').style.display='none'" style="position:absolute; top:10px; right:15px; font-size:24px; cursor:pointer; border:none; background:none;">×</button>
+            <h3 id="pdfViewerTitle" style="padding:15px; margin:0; border-bottom:1px solid #ddd;">PDF Viewer</h3>
+            <iframe id="pdfViewerFrame" style="width:100%; height:calc(100% - 70px); border:none;"></iframe>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        
+
+        const ppapProcesses = [
+            { field: "1 Design records", initials: "DR" },
+            { field: "2 ECN document", initials: "ECN" },
+            { field: "3 Customer eng approval", initials: "CEA" },
+            { field: "4 Design FMEA", initials: "DFMEA" },
+            { field: "5 Process Flow Diagram", initials: "PFD" },
+            { field: "6 PFMEA", initials: "PFMEA" },
+            { field: "7 Control Plan", initials: "CP" },
+            { field: "8 MSA Studies", initials: "MSA" },
+            { field: "9 Dimensional results", initials: "DIM" },
+            { field: "10 Material, performance test result", initials: "MAT" },
+            { field: "11 Initial Process Studies", initials: "IPS" },
+            { field: "12 Qualify Lab Documentation", initials: "QLD" },
+            { field: "13 Appereance Approval Report", initials: "AAR" },
+            { field: "14 Sample product", initials: "SP" },
+            { field: "15 Checking Aids", initials: "CA" },
+            { field: "16 Record of compliance", initials: "RC" },
+            { field: "17 Bulk material checklist", initials: "BMC" },
+            { field: "18 PSW (Full or Interim)", initials: "PSW" }
+        ];
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+
+        const user = checkAuth();
+
+        if(user) {
+            document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+            document.getElementById('current-user').textContent = user.usuario;
+            const permissionsDiv = document.getElementById('user-permissions');
+            if(user.usuario === 'admin') {
+                permissionsDiv.innerHTML = '🔓 Permissions: <strong>ALL</strong>';
+            } else if(user.permisos) {
+                const permisos = [];
+                if(user.permisos.registrar) permisos.push('Register');
+                if(user.permisos.actualizar) permisos.push('Update');
+                if(user.permisos.eliminar) permisos.push('Delete');
+                if(user.permisos.subirDrive) permisos.push('Upload Images');
+                if(user.permisos.consultar) permisos.push('Queries');
+                if(user.permisos.editarComentarios) permisos.push('Edit Comments');
+                permissionsDiv.innerHTML = '🔐 Permissions: <strong>' + (permisos.length > 0 ? permisos.join(', ') : 'Basic') + '</strong>';
+            }
+        }
+
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', options);
+
+        window.openPDFViewer = function(itemNumber, filename, processName) {
+            const modal = document.getElementById('pdfViewerModal');
+            const iframe = document.getElementById('pdfViewerFrame');
+            document.getElementById('pdfViewerTitle').textContent = processName + " (Item #" + itemNumber + ")";
+            iframe.src = `${API_URL}/pdfs/${itemNumber}/${filename}`;
+            modal.style.display = 'block';
+        };
+
+        window.closePDFViewer = () => document.getElementById('pdfViewerModal').style.display = 'none';
+
+        window.showFullTextModal = function(title, encodedBody, item) {
+            const body = decodeURIComponent(encodedBody);
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('modalItemNumber').textContent = item;
+            document.getElementById('fullTextModal').style.display = 'flex';
+        };
+
+        window.closeFullTextModal = () => document.getElementById('fullTextModal').style.display = 'none';
+
+        document.getElementById('fullTextModal').addEventListener('click', function(e) {
+            if (e.target === this) closeFullTextModal();
+        });
+
+        if(user) {
+            if(user.usuario === 'admin') {
+                document.querySelectorAll('#btnUsuarios, #btnHistorial, #btnRegistrar, #btnActualizar, #btnEliminar, #btnConsultas, #btnComentarios, #btnFiltros').forEach(b => b.style.display = 'block');
+            } else {
+                if(user.permisos) {
+                    if(user.permisos.registrar) document.getElementById('btnRegistrar').style.display = 'block';
+                    if(user.permisos.actualizar) document.getElementById('btnActualizar').style.display = 'block';
+                    if(user.permisos.eliminar) document.getElementById('btnEliminar').style.display = 'block';
+                    if(user.permisos.consultar) {
+                        document.getElementById('btnConsultas').style.display = 'block';
+                        document.getElementById('btnFiltros').style.display = 'block';
+                    }
+                    if(user.permisos.editarComentarios) document.getElementById('btnComentarios').style.display = 'block';
+                    document.getElementById('btnUsuarios').style.display = 'none';
+                    document.getElementById('btnHistorial').style.display = 'none';
+                }
+            }
+        }
+
+        // Lista completa de campos (61 columnas)
+        const camposDB = [
+            "Item #",
+            "Estatus",
+            "PPAP Part Number",
+            "Product type",
+            "Component description",
+            "Anual PPV",
+            "New Supplier",
+            "Actual supplier",
+            "Reason for Change",
+            "Test Plan",
+            "OE/SMK Customer",
+            "PRP5/Area",
+            "Quality Lead",
+            "Samples received",
+            "Location",
+            "Programmer",
+            "Validation date",
+            "Dimensional",
+            "UPDATE",
+            "Comments(detalle)",
+            "Revision",
+            "Responsible",
+            "PPAP type OE/SM/After Market",
+            // 18 procesos PPAP
+            "1 Design records",
+            "2 ECN document",
+            "3 Customer eng approval",
+            "4 Design FMEA",
+            "5 Process Flow Diagram",
+            "6 PFMEA",
+            "7 Control Plan",
+            "8 MSA Studies",
+            "9 Dimensional results",
+            "10 Material, performance test result",
+            "11 Initial Process Studies",
+            "12 Qualify Lab Documentation",
+            "13 Appereance Approval Report",
+            "14 Sample product",
+            "15 Checking Aids",
+            "16 Record of compliance",
+            "17 Bulk material checklist",
+            "18 PSW (Full or Interim)",
+            // Validación después de los procesos
+            "Customer Approval Status",
+            "PV Result",
+            // Campos finales
+            "Dimension status",
+            "FFF review status",
+            "AAR review status",
+            "PPAP overall status"
+        ];
+
+        const camposUI = camposDB.map(field => field.replace(/\n/g, " "));
+
+        const head = document.getElementById('table-head');
+        camposUI.forEach((c, index) => {
+            const th = document.createElement('th');
+            th.textContent = c;
+            const campoDB = camposDB[index];
+            
+            // Columnas que tendrán ancho fijo (solo PRP5/Area)
+            const columnasAngostas = ['PRP5/Area'];
+            if (columnasAngostas.includes(campoDB)) {
+                th.classList.add('col-fixed');
+            }
+            
+            // Columnas con mucho texto que necesitan truncamiento (incluidas las nuevas)
+            const camposEstrechos = [
+                'Comments(detalle)', 'Component description', 'Dimensional', 'Quality Lead',
+                'New Supplier', 'Actual supplier', 'Reason for Change', 'Test Plan', 'OE/SMK Customer'
+            ];
+            if (camposEstrechos.includes(campoDB)) {
+                th.classList.add('narrow-column');
+            }
+            head.appendChild(th);
+        });
+        head.innerHTML += `<th>ACTIONS</th>`;
+
+        let productosLocal = [];
+
+        async function cargarProductos() {
+            const response = await /* TODO (done via Firebase getDocs ppap collection) */;
+            const data = await response.json();
+            if (data.success) {
+                productosLocal = data.productos;
+                renderTable(productosLocal);
+            }
+        }
+        cargarProductos();
+
+        function renderTable(lista) {
+            const tbody = document.getElementById('inventory-body');
+            tbody.innerHTML = '';
+            lista.forEach(p => {
+                const tr = document.createElement('tr');
+                camposDB.forEach((campoDB, index) => {
+                    const td = document.createElement('td');
+                    const val = p[campoDB] || '-';
+                    
+                    // Aplicar ancho fijo solo a PRP5/Area
+                    const columnasAngostas = ['PRP5/Area'];
+                    if (columnasAngostas.includes(campoDB)) {
+                        td.classList.add('col-fixed');
+                    }
+                    
+                    // Campos que deben tener truncamiento con "Ver más" (incluidas las nuevas)
+                    const camposLargos = [
+                        'Comments(detalle)', 'Component description', 'Dimensional', 'Quality Lead',
+                        'New Supplier', 'Actual supplier', 'Reason for Change', 'Test Plan', 'OE/SMK Customer'
+                    ];
+                    if (camposLargos.includes(campoDB)) {
+                        td.classList.add('narrow-column');
+                    }
+                    
+                    if (val === 'N/A') {
+                        td.classList.add('na-cell'); 
+                        td.textContent = 'N/A';
+                    } else if (val.toString().startsWith('PDF:')) {
+                        const file = val.replace('PDF:', '');
+                        td.innerHTML = `<span class="pdf-link" onclick="openPDFViewer('${p["Item #"]}', '${file}', '${camposUI[index]}')">📄 View</span>`;
+                    } else if (camposLargos.includes(campoDB) && val.length > 50) {
+                        const encodedVal = encodeURIComponent(val);
+                        td.innerHTML = `
+                            <div class="truncate-container">${val.substring(0,50)}…</div>
+                            <button class="show-more-btn" onclick="showFullTextModal('${camposUI[index]}', '${encodedVal}', '${p["Item #"]}')">Ver más</button>
+                        `;
+                    } else { 
+                        td.textContent = val; 
+                    }
+                    td.style.fontSize = '11px';
+                    tr.appendChild(td);
+                });
+                const tdBtn = document.createElement('td');
+                const btn = document.createElement('button');
+                btn.className = 'btn-report-row'; 
+                btn.textContent = '📋 Report';
+                btn.onclick = () => abrirReporte(p);
+                tdBtn.appendChild(btn);
+                tr.appendChild(tdBtn);
+                tbody.appendChild(tr);
+            });
+        }
+
+        window.abrirReporte = function(p) {
+            document.getElementById('rep-fecha').innerText = "DATE: " + new Date().toLocaleDateString();
+            const rMain = document.getElementById('rep-data-main');
+            const rPpap = document.getElementById('rep-data-ppap');
+            rMain.innerHTML = ''; 
+            rPpap.innerHTML = '';
+            const mainFields = camposDB.slice(0, 23);
+            mainFields.forEach((key, index) => {
+                const nombreMostrar = camposUI[index] || key;
+                const html = `<div style="border-bottom:1px solid #eee; padding:2px 0;">
+                    <b style="font-size:9px; color:#666; display:block;">${nombreMostrar}</b>
+                    <span style="font-size:12px;">${p[key] || '-'}</span>
+                </div>`;
+                rMain.innerHTML += html;
+            });
+            ppapProcesses.forEach(process => {
+                const fieldName = process.field;
+                const fieldValue = p[fieldName] || 'N/A';
+                let displayValue;
+                if (fieldValue && fieldValue.toString().startsWith('PDF:')) {
+                    const fileName = fieldValue.replace('PDF:', '');
+                    displayValue = `<button class="pdf-view-btn" onclick="openPDFViewer('${p["Item #"]}', '${fileName}', '${fieldName.replace(/\n/g, " ")}')">VIEW PDF</button>`;
+                } else {
+                    displayValue = fieldValue;
+                }
+                rPpap.innerHTML += `
+                    <div class="report-process-item">
+                        <span class="report-process-name">${fieldName.replace(/\n/g, " ")}:</span>
+                        <span class="report-process-value"> ${displayValue}</span>
+                    </div>`;
+            });
+            const finalFields = ["Customer Approval Status", "PV Result", "Dimension status", "FFF review status", "AAR review status", "PPAP overall status"];
+            finalFields.forEach(f => {
+                rPpap.innerHTML += `
+                    <div class="report-process-item">
+                        <span class="report-process-name">${f.replace(/\n/g, " ")}:</span>
+                        <span class="report-process-value"> ${p[f] || 'N/A'}</span>
+                    </div>`;
+            });
+            document.getElementById('modalReporte').style.display = 'block';
+        };
+
+        document.getElementById('btnDescargarPDF').onclick = () => {
+            const element = document.getElementById('reporte-print-area');
+            html2pdf().set({ margin: 10, filename: 'PPAP.pdf', jsPDF: { format: 'letter' } }).from(element).save();
+        };
+
+        document.getElementById('mainSearch').oninput = (e) => {
+            const t = e.target.value.toLowerCase();
+            renderTable(productosLocal.filter(p => 
+                (p["Item #"]||'').toString().toLowerCase().includes(t) || 
+                (p["PPAP Part Number"]||'').toLowerCase().includes(t)
+            ));
+        };
+
+        document.getElementById('btnSalir').onclick = () => { 
+            sessionStorage.clear(); 
+            window.location.href = "login.html"; 
+        };
+
+        // ===== SSE =====
+        let eventSource;
+
+        function conectarSSE() {
+            if (eventSource) eventSource.close();
+            eventSource = new EventSource(`${API_URL}/events`);
+            eventSource.onmessage = function(event) {
+                console.log("⚡ Cambio detectado en el servidor, recargando datos...");
+                cargarProductos();
+            };
+            eventSource.onerror = function(error) {
+                console.log("SSE error, reconectando en 5 segundos...");
+                eventSource.close();
+                setTimeout(conectarSSE, 5000);
+            };
+        }
+
+        if (user) {
+            conectarSSE();
+        }
+
+        window.addEventListener('beforeunload', function() {
+            if (eventSource) eventSource.close();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DNCARS - Filters & Statistics</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body.bg-blue { background: #eaf0fb; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .vc2-header { color: white; text-align: center; padding: 12px 0; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; width: 100%; border-bottom: 3px solid #0099cc; }
+        .dncars-wrapper { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .top-bar { background: white; border-radius: 8px; padding: 12px 20px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-back { background: #2c3e50; color: white; }
+        .btn-primary { background: #003366; color: white; }
+        .btn-reset { background: #7f8c8d; color: white; }
+
+        /* Stats cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        .stat-card.total { border-left-color: #2ecc71; }
+        .stat-card.with-qe { border-left-color: #3498db; }
+        .stat-card.with-buyer { border-left-color: #f39c12; }
+        .stat-card.with-prp5 { border-left-color: #9b59b6; }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* Pareto containers */
+        .pareto-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .pareto-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .pareto-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 8px;
+            text-align: left;
+        }
+        .pareto-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .pareto-bar {
+            background: #3498db;
+            height: 12px;
+            border-radius: 6px;
+            min-width: 2px;
+        }
+        .pareto-acum {
+            font-weight: bold;
+        }
+        .pareto-highlight {
+            background: #f9e79f;
+        }
+        .pareto-title {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .chart-controls select {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        /* Filtros */
+        .filter-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .filter-group-header label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .filter-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #3498db;
+        }
+        .filter-group select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-size: 14px;
+            transition: opacity 0.2s, background 0.2s;
+        }
+        .filter-group select:disabled {
+            opacity: 0.38;
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+        .filter-group.active select {
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52,152,219,0.15);
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Resultados */
+        .results-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .results-table th {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 12px;
+        }
+        .results-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+        }
+        .results-table tr:hover { background: #f8f9fa; }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .corporate-footer {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: rgba(255,255,255,0.85);
+            text-align: center;
+            padding: 14px;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container"><img src="logos/logo_smp.png" alt="SMP Logo"></div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <div class="vc2-container">
+        <div class="vc2-header">📦 Supplier Claims — Filters & Statistics</div>
+    </div>
+    <header><h1>Supplier Claims</h1></header>
+
+    <div class="dncars-wrapper">
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="location.href='index3.html'">← GO BACK</button>
+        </div>
+
+        <!-- Estadísticas rápidas -->
+        <div class="stats-container">
+            <div class="stat-card total">
+                <div class="stat-label">TOTAL RECORDS</div>
+                <div class="stat-number" id="totalCount">0</div>
+            </div>
+            <div class="stat-card with-qe">
+                <div class="stat-label">WITH QE</div>
+                <div class="stat-number" id="withQe">0</div>
+            </div>
+            <div class="stat-card with-buyer">
+                <div class="stat-label">WITH BUYER</div>
+                <div class="stat-number" id="withBuyer">0</div>
+            </div>
+            <div class="stat-card with-prp5">
+                <div class="stat-label">WITH PRP5</div>
+                <div class="stat-number" id="withPrp5">0</div>
+            </div>
+        </div>
+
+        <!-- Pareto 1: Top 10 Proveedores + Otros -->
+        <div class="pareto-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="pareto-title">📊 Top 10 Suppliers + Others</h3>
+                <div class="chart-controls">
+                    <label for="chart-type-supplier">Chart type:</label>
+                    <select id="chart-type-supplier">
+                        <option value="bar">Bars + Line (Pareto)</option>
+                        <option value="pie">Pie</option>
+                        <option value="line">Line</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="paretoSupplierChart"></canvas>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="pareto-table">
+                    <thead>
+                        <tr>
+                            <th>Supplier Name</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Accumulated %</th>
+                            <th>Bar (80% line)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pareto-supplier-body">
+                        <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pareto 2: Top 5 QE + Otros -->
+        <div class="pareto-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="pareto-title">👤 Top 5 QE + Others</h3>
+                <div class="chart-controls">
+                    <label for="chart-type-qe">Chart type:</label>
+                    <select id="chart-type-qe">
+                        <option value="bar">Bars + Line (Pareto)</option>
+                        <option value="pie">Pie</option>
+                        <option value="line">Line</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="paretoQeChart"></canvas>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="pareto-table">
+                    <thead>
+                        <tr>
+                            <th>QE</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Accumulated %</th>
+                            <th>Bar (80% line)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pareto-qe-body">
+                        <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Filtros con checkboxes y selects -->
+        <div class="filter-container">
+            <h3 style="color: #2c3e50; margin-bottom: 5px;">Filter DNCARS Records</h3>
+            <p style="font-size:12px;color:#7f8c8d;margin-bottom:15px;">✅ Activate the checkbox of each filter to enable it</p>
+            <div class="filter-grid">
+                <!-- Filtro por QE -->
+                <div class="filter-group" id="group-qe">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-qe" onchange="toggleFilter('qe')">
+                        <label for="chk-qe">QE</label>
+                    </div>
+                    <select id="filter-qe" disabled onchange="applyFilters()">
+                        <option value="">All QE</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Buyer -->
+                <div class="filter-group" id="group-buyer">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-buyer" onchange="toggleFilter('buyer')">
+                        <label for="chk-buyer">Buyer</label>
+                    </div>
+                    <select id="filter-buyer" disabled onchange="applyFilters()">
+                        <option value="">All Buyers</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por PRP5 -->
+                <div class="filter-group" id="group-prp5">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-prp5" onchange="toggleFilter('prp5')">
+                        <label for="chk-prp5">PRP5</label>
+                    </div>
+                    <select id="filter-prp5" disabled onchange="applyFilters()">
+                        <option value="">All PRP5</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Supplier -->
+                <div class="filter-group" id="group-supplier">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-supplier" onchange="toggleFilter('supplier')">
+                        <label for="chk-supplier">Supplier</label>
+                    </div>
+                    <select id="filter-supplier" disabled onchange="applyFilters()">
+                        <option value="">All Suppliers</option>
+                    </select>
+                </div>
+
+                <!-- Filtro por Fecha Generada (rango) -->
+                <div class="filter-group" id="group-date">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-date" onchange="toggleFilter('date')">
+                        <label for="chk-date">Date Generated</label>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <input type="date" id="filter-date-from" placeholder="From" disabled onchange="applyFilters()">
+                        <input type="date" id="filter-date-to" placeholder="To" disabled onchange="applyFilters()">
+                    </div>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn btn-reset" onclick="resetFilters()">🧹 Clear All</button>
+            </div>
+        </div>
+
+        <!-- Resultados filtrados -->
+        <div class="results-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #2c3e50; margin: 0;">Filtered Results</h3>
+                <div style="font-size: 12px; color: #7f8c8d;">
+                    Showing <span id="resultsCount">0</span> records
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Start time</th>
+                            <th>Email</th>
+                            <th>Name</th>
+                            <th>Part Number</th>
+                            <th>Supplier</th>
+                            <th>QE</th>
+                            <th>Buyer</th>
+                            <th>PRP5</th>
+                            <th>Date Generated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filtered-results"></tbody>
+                </table>
+                <div id="no-results" class="no-results" style="display: none;">
+                    No records found with the selected filters
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        const user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) window.location.href = "login.html";
+        document.getElementById('userDisplay').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { 
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' 
+        });
+
+        // Variables globales
+        let allRecords = [];
+        let paretoSupplierChart, paretoQeChart;
+
+        // Cargar datos
+        async function cargarDatos() {
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/dncars`) */;
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.message);
+                allRecords = data.data;
+                // Poblar selects con valores únicos
+                populateSelects(allRecords);
+                aplicarFiltros();
+            } catch (err) {
+                console.error(err);
+                document.getElementById('filtered-results').innerHTML = 
+                    `<tr><td colspan="10" style="color:red; text-align:center;">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        // Llenar los selects con valores únicos
+        function populateSelects(data) {
+            const qeSet = new Set();
+            const buyerSet = new Set();
+            const prp5Set = new Set();
+            const supplierSet = new Set();
+
+            data.forEach(r => {
+                if (r.QE && r.QE.trim() !== '') qeSet.add(r.QE.trim());
+                if (r.Buyer && r.Buyer.trim() !== '') buyerSet.add(r.Buyer.trim());
+                if (r.PRP5 && r.PRP5.trim() !== '') prp5Set.add(r.PRP5.trim());
+                if (r["Supplier Name"] && r["Supplier Name"].trim() !== '') supplierSet.add(r["Supplier Name"].trim());
+            });
+
+            // Ordenar alfabéticamente
+            const qeSorted = Array.from(qeSet).sort();
+            const buyerSorted = Array.from(buyerSet).sort();
+            const prp5Sorted = Array.from(prp5Set).sort();
+            const supplierSorted = Array.from(supplierSet).sort();
+
+            // Llenar selects
+            const qeSelect = document.getElementById('filter-qe');
+            qeSelect.innerHTML = '<option value="">All QE</option>' + qeSorted.map(v => `<option value="${v}">${v}</option>`).join('');
+
+            const buyerSelect = document.getElementById('filter-buyer');
+            buyerSelect.innerHTML = '<option value="">All Buyers</option>' + buyerSorted.map(v => `<option value="${v}">${v}</option>`).join('');
+
+            const prp5Select = document.getElementById('filter-prp5');
+            prp5Select.innerHTML = '<option value="">All PRP5</option>' + prp5Sorted.map(v => `<option value="${v}">${v}</option>`).join('');
+
+            const supplierSelect = document.getElementById('filter-supplier');
+            supplierSelect.innerHTML = '<option value="">All Suppliers</option>' + supplierSorted.map(v => `<option value="${v}">${v}</option>`).join('');
+        }
+
+        // ================== ESTADÍSTICAS ==================
+        function actualizarEstadisticas(data) {
+            document.getElementById('totalCount').textContent = data.length;
+            document.getElementById('withQe').textContent = data.filter(r => r.QE && r.QE.trim() !== '').length;
+            document.getElementById('withBuyer').textContent = data.filter(r => r.Buyer && r.Buyer.trim() !== '').length;
+            document.getElementById('withPrp5').textContent = data.filter(r => r.PRP5 && r.PRP5.trim() !== '').length;
+        }
+
+        // ================== PARETO SUPPLIERS ==================
+        function getTopSuppliers(data) {
+            const countMap = new Map();
+            data.forEach(r => {
+                let supplier = r["Supplier Name"];
+                if (!supplier) return;
+                supplier = supplier.toString().trim();
+                if (supplier === '' || supplier.toLowerCase() === 'no info' || supplier.toLowerCase() === 'n/a') return;
+                countMap.set(supplier, (countMap.get(supplier) || 0) + 1);
+            });
+
+            let sorted = Array.from(countMap.entries())
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
+            const total = data.length;
+            if (total === 0 || sorted.length === 0) return [];
+
+            const topN = 10;
+            if (sorted.length <= topN) return sorted;
+
+            const top = sorted.slice(0, topN);
+            const othersCount = sorted.slice(topN).reduce((acc, item) => acc + item.count, 0);
+            return [...top, { name: 'Others', count: othersCount }];
+        }
+
+        function actualizarParetoSupplier(data) {
+            const topSuppliers = getTopSuppliers(data);
+            const total = data.length;
+
+            if (total === 0 || topSuppliers.length === 0) {
+                document.getElementById('pareto-supplier-body').innerHTML = 
+                    '<tr><td colspan="5" style="text-align:center;">No valid supplier data</td></tr>';
+                if (paretoSupplierChart) paretoSupplierChart.destroy();
+                return;
+            }
+
+            let acum = 0;
+            let html = '';
+            let labels = [], counts = [], percentages = [], accumulated = [];
+
+            topSuppliers.forEach(item => {
+                const percentage = (item.count / total * 100).toFixed(1);
+                acum += item.count;
+                const acumPercent = (acum / total * 100).toFixed(1);
+                const highlight = parseFloat(acumPercent) <= 80 ? 'pareto-highlight' : '';
+                html += `
+                    <tr class="${highlight}">
+                        <td>${item.name}</td>
+                        <td>${item.count}</td>
+                        <td>${percentage}%</td>
+                        <td class="pareto-acum">${acumPercent}%</td>
+                        <td><div class="pareto-bar" style="width:${percentage}%;"></div></td>
+                    </tr>`;
+                labels.push(item.name.length > 15 ? item.name.substring(0,12)+'…' : item.name);
+                counts.push(item.count);
+                percentages.push(parseFloat(percentage));
+                accumulated.push(parseFloat(acumPercent));
+            });
+
+            document.getElementById('pareto-supplier-body').innerHTML = html;
+            renderParetoSupplierChart(labels, counts, accumulated, total);
+        }
+
+        function renderParetoSupplierChart(labels, counts, accumulated, total) {
+            const ctx = document.getElementById('paretoSupplierChart').getContext('2d');
+            if (paretoSupplierChart) paretoSupplierChart.destroy();
+
+            const chartType = document.getElementById('chart-type-supplier').value;
+            let config;
+
+            if (chartType === 'bar') {
+                config = {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                backgroundColor: 'rgba(52,152,219,0.7)',
+                                yAxisID: 'y',
+                                order: 1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                type: 'line',
+                                borderColor: 'red',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'red',
+                                yAxisID: 'y1',
+                                order: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Frequency' } },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false } }
+                        }
+                    }
+                };
+            } else if (chartType === 'pie') {
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: ['#3498db','#2ecc71','#f1c40f','#e74c3c','#9b59b6','#1abc9c','#e67e22','#34495e','#7f8c8d','#95a5a6','#f39c12']
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const pct = ((ctx.raw / total)*100).toFixed(1);
+                                        return `${ctx.label}: ${ctx.raw} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            } else { // line
+                config = {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                borderColor: '#3498db',
+                                backgroundColor: 'rgba(52,152,219,0.1)',
+                                yAxisID: 'y',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                borderColor: 'red',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'red',
+                                yAxisID: 'y1',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false } }
+                        }
+                    }
+                };
+            }
+            paretoSupplierChart = new Chart(ctx, config);
+        }
+
+        // ================== PARETO QE ==================
+        function getTopQEs(data) {
+            const countMap = new Map();
+            data.forEach(r => {
+                let qe = r.QE;
+                if (!qe) return;
+                qe = qe.toString().trim();
+                if (qe === '' || qe.toLowerCase() === 'no info' || qe.toLowerCase() === 'n/a') return;
+                countMap.set(qe, (countMap.get(qe) || 0) + 1);
+            });
+
+            let sorted = Array.from(countMap.entries())
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
+            const total = data.length;
+            if (total === 0 || sorted.length === 0) return [];
+
+            const topN = 5;
+            if (sorted.length <= topN) return sorted;
+
+            const top = sorted.slice(0, topN);
+            const othersCount = sorted.slice(topN).reduce((acc, item) => acc + item.count, 0);
+            return [...top, { name: 'Others', count: othersCount }];
+        }
+
+        function actualizarParetoQe(data) {
+            const topQEs = getTopQEs(data);
+            const total = data.length;
+
+            if (total === 0 || topQEs.length === 0) {
+                document.getElementById('pareto-qe-body').innerHTML = 
+                    '<tr><td colspan="5" style="text-align:center;">No valid QE data</td></tr>';
+                if (paretoQeChart) paretoQeChart.destroy();
+                return;
+            }
+
+            let acum = 0;
+            let html = '';
+            let labels = [], counts = [], percentages = [], accumulated = [];
+
+            topQEs.forEach(item => {
+                const percentage = (item.count / total * 100).toFixed(1);
+                acum += item.count;
+                const acumPercent = (acum / total * 100).toFixed(1);
+                const highlight = parseFloat(acumPercent) <= 80 ? 'pareto-highlight' : '';
+                html += `
+                    <tr class="${highlight}">
+                        <td>${item.name}</td>
+                        <td>${item.count}</td>
+                        <td>${percentage}%</td>
+                        <td class="pareto-acum">${acumPercent}%</td>
+                        <td><div class="pareto-bar" style="width:${percentage}%; background:#9b59b6;"></div></td>
+                    </tr>`;
+                labels.push(item.name.length > 15 ? item.name.substring(0,12)+'…' : item.name);
+                counts.push(item.count);
+                percentages.push(parseFloat(percentage));
+                accumulated.push(parseFloat(acumPercent));
+            });
+
+            document.getElementById('pareto-qe-body').innerHTML = html;
+            renderParetoQeChart(labels, counts, accumulated, total);
+        }
+
+        function renderParetoQeChart(labels, counts, accumulated, total) {
+            const ctx = document.getElementById('paretoQeChart').getContext('2d');
+            if (paretoQeChart) paretoQeChart.destroy();
+
+            const chartType = document.getElementById('chart-type-qe').value;
+            const COLORS = ['#9b59b6','#8e44ad','#6c3483','#a569bd','#d2b4de','#c39bd3'];
+            let config;
+
+            if (chartType === 'bar') {
+                config = {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                backgroundColor: 'rgba(155,89,182,0.7)',
+                                yAxisID: 'y',
+                                order: 1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                type: 'line',
+                                borderColor: '#e67e22',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#e67e22',
+                                yAxisID: 'y1',
+                                order: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Frequency' } },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false } }
+                        }
+                    }
+                };
+            } else if (chartType === 'pie') {
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{ data: counts, backgroundColor: COLORS }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: (ctx) => {
+                                        const pct = ((ctx.raw / total)*100).toFixed(1);
+                                        return `${ctx.label}: ${ctx.raw} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            } else { // line
+                config = {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                borderColor: '#9b59b6',
+                                backgroundColor: 'rgba(155,89,182,0.1)',
+                                yAxisID: 'y',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                borderColor: '#e67e22',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#e67e22',
+                                yAxisID: 'y1',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false } }
+                        }
+                    }
+                };
+            }
+            paretoQeChart = new Chart(ctx, config);
+        }
+
+        // ================== FILTROS ==================
+        function toggleFilter(name) {
+            const chk = document.getElementById(`chk-${name}`);
+            const group = document.getElementById(`group-${name}`);
+            const active = chk.checked;
+            group.classList.toggle('active', active);
+            
+            if (name === 'date') {
+                document.getElementById('filter-date-from').disabled = !active;
+                document.getElementById('filter-date-to').disabled = !active;
+                if (!active) {
+                    document.getElementById('filter-date-from').value = '';
+                    document.getElementById('filter-date-to').value = '';
+                }
+            } else {
+                document.getElementById(`filter-${name}`).disabled = !active;
+                if (!active) {
+                    document.getElementById(`filter-${name}`).value = '';
+                }
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const qeActive = document.getElementById('chk-qe').checked;
+            const buyerActive = document.getElementById('chk-buyer').checked;
+            const prp5Active = document.getElementById('chk-prp5').checked;
+            const supplierActive = document.getElementById('chk-supplier').checked;
+            const dateActive = document.getElementById('chk-date').checked;
+
+            const qe = qeActive ? document.getElementById('filter-qe').value : '';
+            const buyer = buyerActive ? document.getElementById('filter-buyer').value : '';
+            const prp5 = prp5Active ? document.getElementById('filter-prp5').value : '';
+            const supplier = supplierActive ? document.getElementById('filter-supplier').value : '';
+            const fromDate = dateActive ? document.getElementById('filter-date-from').value : '';
+            const toDate = dateActive ? document.getElementById('filter-date-to').value : '';
+
+            let filtered = [...allRecords];
+
+            if (qe) {
+                filtered = filtered.filter(r => r.QE === qe);
+            }
+            if (buyer) {
+                filtered = filtered.filter(r => r.Buyer === buyer);
+            }
+            if (prp5) {
+                filtered = filtered.filter(r => r.PRP5 === prp5);
+            }
+            if (supplier) {
+                filtered = filtered.filter(r => r["Supplier Name"] === supplier);
+            }
+            if (fromDate) {
+                filtered = filtered.filter(r => r["Date Generated"] && r["Date Generated"] >= fromDate);
+            }
+            if (toDate) {
+                filtered = filtered.filter(r => r["Date Generated"] && r["Date Generated"] <= toDate);
+            }
+
+            displayResults(filtered);
+            actualizarEstadisticas(filtered);
+            actualizarParetoSupplier(filtered);
+            actualizarParetoQe(filtered);
+        }
+
+        function displayResults(data) {
+            const tbody = document.getElementById('filtered-results');
+            const countSpan = document.getElementById('resultsCount');
+            const noResults = document.getElementById('no-results');
+
+            countSpan.textContent = data.length;
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            noResults.style.display = 'none';
+
+            let html = '';
+            data.forEach(r => {
+                html += `<tr>
+                    <td>${r.id}</td>
+                    <td>${r["Start time"] || ''}</td>
+                    <td>${r.Email || ''}</td>
+                    <td>${r.Name || ''}</td>
+                    <td>${r["Part Number"] || ''}</td>
+                    <td>${r["Supplier Name"] || ''}</td>
+                    <td>${r.QE || ''}</td>
+                    <td>${r.Buyer || ''}</td>
+                    <td>${r.PRP5 || ''}</td>
+                    <td>${r["Date Generated"] || ''}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = html;
+        }
+
+        function resetFilters() {
+            // Desactivar todos los checkboxes
+            ['qe', 'buyer', 'prp5', 'supplier', 'date'].forEach(name => {
+                const chk = document.getElementById(`chk-${name}`);
+                chk.checked = false;
+                document.getElementById(`group-${name}`).classList.remove('active');
+                if (name === 'date') {
+                    document.getElementById('filter-date-from').disabled = true;
+                    document.getElementById('filter-date-to').disabled = true;
+                    document.getElementById('filter-date-from').value = '';
+                    document.getElementById('filter-date-to').value = '';
+                } else {
+                    document.getElementById(`filter-${name}`).disabled = true;
+                    document.getElementById(`filter-${name}`).value = '';
+                }
+            });
+            applyFilters();
+        }
+
+        // Eventos para los selects de tipo de gráfico
+        document.getElementById('chart-type-supplier').addEventListener('change', () => {
+            if (allRecords.length > 0) applyFilters();
+        });
+        document.getElementById('chart-type-qe').addEventListener('change', () => {
+            if (allRecords.length > 0) applyFilters();
+        });
+
+        // Cargar datos al iniciar
+        cargarDatos();
+    </script>
+</body>
+</html>

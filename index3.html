@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DNCARS - Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.3/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Estilos existentes + nuevos para modal de archivos */
+        body.bg-blue { background: #eaf0fb; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .vc2-header { color: white; text-align: center; padding: 12px 0; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; width: 100%; border-bottom: 3px solid #0099cc; }
+        .dncars-wrapper { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .nav-menu { background: white; border-radius: 8px; padding: 15px 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-primary { background: #003366; color: white; }
+        .btn-action  { background: #f39c12; color: white; }
+        .btn-danger  { background: #e74c3c; color: white; }
+        .btn-back    { background: #2c3e50; color: white; }
+        .btn-pending { background: #8e44ad; color: white; }
+        .btn-files { background: #3498db; color: white; padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+        .content-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .section-title { border-bottom: 2px solid #0099cc; padding-bottom: 10px; color: #2c3e50; margin-top: 0; }
+        .table-wrapper { overflow-x: auto; border: 1px solid #ddd; border-radius: 8px; max-height: 560px; overflow-y: auto; }
+        table { min-width: 1700px; width: 100%; border-collapse: collapse; }
+        thead th { background: linear-gradient(to bottom, #003366, #004c8c); color: white; padding: 11px 10px; font-size: 12px; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+        tbody td { padding: 9px 10px; font-size: 11px; white-space: nowrap; border-bottom: 1px solid #f0f0f0; }
+        tbody tr:hover { background: #f0f7ff; }
+        .badge-status { padding: 3px 9px; border-radius: 12px; font-size: 10px; font-weight: bold; color: white; }
+        .status-ok { background: #27ae60; }
+        .status-pending { background: #f39c12; }
+        .status-rejected { background: #e74c3c; }
+        .corporate-footer { background: linear-gradient(to right, #003366, #0056a9); color: rgba(255,255,255,0.85); text-align: center; padding: 14px; font-size: 12px; margin-top: 30px; }
+
+        /* Modal de archivos */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); overflow: auto; }
+        .modal-content { background-color: white; margin: 50px auto; padding: 20px; border-radius: 8px; max-width: 600px; box-shadow: 0 5px 20px rgba(0,0,0,0.3); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0099cc; padding-bottom: 10px; margin-bottom: 20px; }
+        .modal-header h2 { margin: 0; font-size: 18px; color: #2c3e50; }
+        .close { color: #aaa; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: black; }
+        .modal-body { max-height: 400px; overflow-y: auto; }
+        .file-item { padding: 8px; border-bottom: 1px solid #eee; display: flex; align-items: center; }
+        .file-item a { color: #3498db; text-decoration: none; margin-left: 10px; }
+        .file-item a:hover { text-decoration: underline; }
+        .file-icon { font-size: 20px; margin-right: 10px; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container"><img src="logos/logo_smp.png" alt="SMP Logo"></div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <div class="vc2-container">
+        <div class="vc2-header">📦 Supplier Claims Management System</div>
+    </div>
+    <header><h1>📦 Supplier Claims</h1></header>
+
+    <div class="dncars-wrapper">
+        <div class="nav-menu">
+            <button class="btn btn-back" onclick="location.href='inicio.html'">← GO BACK</button>
+            <button class="btn btn-primary" onclick="location.href='registro_DNCARS.html'">➕ New Request</button>
+            <button class="btn btn-primary" onclick="location.href='filtros_DNCARS.html'">📊 Filters & Stats</button>
+            <button class="btn btn-pending" onclick="location.href='pendientes_DNCARS.html'">⏳ Pending Approvals</button>
+            <button id="btnActualizar" class="btn btn-action" onclick="location.href='actualizar_DNCARS.html'" style="display:none;">✏️ Update</button>
+            <button id="btnEliminar" class="btn btn-danger" onclick="location.href='eliminar_DNCARS.html'" style="display:none;">🗑️ Delete</button>
+            <button class="btn btn-danger" onclick="logout()" style="margin-left:auto;">🚪 Log Out</button>
+        </div>
+
+        <div class="content-card">
+            <h3 class="section-title">📋 Approved DNCARS Records</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Start time</th>
+                            <th>Completion time</th>
+                            <th>Email</th>
+                            <th>Name</th>
+                            <th>Part Number</th>
+                            <th>Supplier</th>
+                            <th>QE</th>
+                            <th>Buyer</th>
+                            <th>PRP5</th>
+                            <th>Date Generated</th>
+                            <th>Suspect Qty</th>
+                            <th>Inventory Qty</th>
+                            <th>Status DBD</th>
+                            <th>CA</th>
+                            <th>D3</th>
+                            <th>What IN/OUT</th>
+                            <th>8D</th>
+                            <th>CP</th>
+                            <th>Assigned</th>
+                            <th>Archivos</th> <!-- Nueva columna -->
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-dncars">
+                        <tr><td colspan="21" style="text-align:center;padding:30px;">Loading data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para listar archivos -->
+    <div id="fileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Archivos del Registro <span id="modalRecordId"></span></h2>
+                <span class="close" onclick="closeFileModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="fileModalBody">
+                Cargando...
+            </div>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        const user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) window.location.href = "login.html";
+
+        document.getElementById('userDisplay').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        if (user.usuario === 'admin' || user.permisos?.dncars_actualizar) {
+            document.getElementById('btnActualizar').style.display = 'block';
+        }
+        if (user.usuario === 'admin' || user.permisos?.dncars_eliminar) {
+            document.getElementById('btnEliminar').style.display = 'block';
+        }
+
+        async function cargarRegistros() {
+            const tbody = document.getElementById('tbody-dncars');
+            try {
+                const resp = await /* FIREBASE: use getDocs(collection(db, 'dncars')) */ */;
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.message);
+
+                if (!data.data.length) {
+                    tbody.innerHTML = '<tr><td colspan="21" style="text-align:center;">No records found</td></tr>';
+                    return;
+                }
+
+                let html = '';
+                for (const r of data.data) {
+                    html += `<tr>
+                        <td><strong>${r.id}</strong></td>
+                        <td>${r["Start time"] || ''}</td>
+                        <td>${r["Completion time"] || ''}</td>
+                        <td>${r.Email || ''}</td>
+                        <td>${r.Name || ''}</td>
+                        <td>${r["Part Number"] || ''}</td>
+                        <td>${r["Supplier Name"] || ''}</td>
+                        <td>${r.QE || ''}</td>
+                        <td>${r.Buyer || ''}</td>
+                        <td>${r.PRP5 || ''}</td>
+                        <td>${r["Date Generated"] || ''}</td>
+                        <td>${r["Suspect Qty"] || 0}</td>
+                        <td>${r["Inventory Qty"] || 0}</td>
+                        <td>${r["Status DBD"] || ''}</td>
+                        <td>${r.CA || ''}</td>
+                        <td>${r.D3 || ''}</td>
+                        <td>${r.What_IN_OUT || ''}</td>
+                        <td>${r["8D"] || ''}</td>
+                        <td>${r.CP || ''}</td>
+                        <td>${r.Assigned || ''}</td>
+                        <td><button class="btn btn-files" onclick="verArchivos(${r.id})">📁 Ver</button></td>
+                    </tr>`;
+                }
+                tbody.innerHTML = html;
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="21" style="color:red;text-align:center;">Error: ${err.message}</td></tr>`;
+            }
+        }
+
+        window.verArchivos = async function(id) {
+            document.getElementById('modalRecordId').textContent = id;
+            document.getElementById('fileModalBody').innerHTML = 'Cargando...';
+            document.getElementById('fileModal').style.display = 'block';
+
+            try {
+                const resp = await /* FIREBASE: getDocs(collection(db, 'dncars')) */ */;
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.message);
+
+                if (data.files.length === 0) {
+                    document.getElementById('fileModalBody').innerHTML = '<p style="text-align:center;">No hay archivos adjuntos.</p>';
+                    return;
+                }
+
+                let html = '';
+                data.files.forEach(file => {
+                    const icon = getFileIcon(file.filename);
+                    html += `<div class="file-item">
+                        <span class="file-icon">${icon}</span>
+                        <span>${file.filename} (${(file.size / 1024).toFixed(1)} KB)</span>
+                        <a href="${API_URL}/dncars/${id}/files/${encodeURIComponent(file.filename)}" target="_blank">Ver</a>
+                        <a href="${API_URL}/dncars/${id}/files/${encodeURIComponent(file.filename)}" download>Descargar</a>
+                    </div>`;
+                });
+                document.getElementById('fileModalBody').innerHTML = html;
+            } catch (err) {
+                document.getElementById('fileModalBody').innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+            }
+        };
+
+        function getFileIcon(filename) {
+            const ext = filename.split('.').pop().toLowerCase();
+            if (ext === 'pdf') return '📄';
+            if (ext.match(/xls|sheet/)) return '📊';
+            if (ext.match(/doc|docx/)) return '📝';
+            if (ext.match(/ppt|pptx/)) return '📽️';
+            if (ext.match(/jpg|jpeg|png|gif/)) return '🖼️';
+            return '📎';
+        }
+
+        window.closeFileModal = function() {
+            document.getElementById('fileModal').style.display = 'none';
+        };
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('fileModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        };
+
+        cargarRegistros();
+        window.logout = () => { sessionStorage.clear(); window.location.href = 'login.html'; };
+    </script>
+</body>
+</html>

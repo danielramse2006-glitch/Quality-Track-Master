@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Comments - Master Track</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .bg-blue { background-color: #f0f7ff; min-height: 100vh; }
+        .main-container {
+            max-width: 900px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+        .search-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .search-section input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .search-section button {
+            padding: 12px 25px;
+            background: #2c3e50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .item-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+            display: none;
+        }
+        .fields-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .field-group {
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .field-group label {
+            font-size: 11px;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .field-group input,
+        .field-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background: white;
+        }
+        .field-group .readonly-field {
+            background: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+            padding: 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            min-height: 36px;
+            display: flex;
+            align-items: center;
+        }
+        .comments-field {
+            grid-column: span 3;
+        }
+        .comments-field textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            display: none;
+        }
+        .action-buttons button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        #btnGuardarComentario {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            flex: 3;
+        }
+        #btnCancelar {
+            background: #95a5a6;
+            color: white;
+            flex: 1;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .vc2-header {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: white;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .vc2-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            background: linear-gradient(to right, #003366, #0056a9);
+        }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .status-inprogress { background: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+    
+    <div class="vc2-container">
+        </div>
+
+    <header><h1>✏️ Edit Comments - Read Only/Limited Edition</h1></header>
+    
+    <div class="main-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="color: #2c3e50; margin: 0;">Edit Item Comments</h2>
+            <button onclick="location.href='index.html'" style="padding: 10px 20px; background: #95a5a6; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                ← BACK
+            </button>
+        </div>
+        
+        <div class="search-section">
+            <input type="text" id="searchItem" placeholder="Enter Item # to search (ex: P-0015)">
+            <button id="btnBuscar">🔍 SEARCH ITEM</button>
+        </div>
+        
+        <div id="item-info" class="item-info">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="margin: 0 0 5px 0; color: #2c3e50;">
+                        Item: <span id="current-item" style="font-weight: bold;"></span>
+                    </h3>
+                    <p style="margin: 0; font-size: 13px; color: #666;">
+                        PPAP Status: <span id="current-status" class="status-badge status-pending"></span>
+                    </p>
+                </div>
+                <div style="font-size: 11px; color: #95a5a6;">
+                    Last update: <span id="last-update"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="fields-container" class="fields-container"></div>
+        
+        <div id="action-buttons" class="action-buttons">
+            <button id="btnGuardarComentario">💾 SAVE COMMENTS</button>
+            <button id="btnCancelar">CANCEL</button>
+        </div>
+        
+        <div style="margin-top: 30px; padding: 15px; background: #f0f7ff; border-radius: 8px; border-left: 4px solid #3498db;">
+            <h4 style="margin: 0 0 10px 0; color: #3498db;">⚠️ Important notes:</h4>
+            <ul style="margin: 0; padding-left: 20px; font-size: 12px; color: #555;">
+                <li>Only the <strong>"Comments(detalle)"</strong> field is editable in this view</li>
+                <li>Other fields are read-only for reference</li>
+                <li>Changes will be recorded in history with your user</li>
+                <li>This function requires special "editarComentarios" permission</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+        function redirectIfNoPermission(action) {
+            if (!checkPermission(action)) {
+                alert("You don't have permission to access this function");
+                window.location.href = "index.html";
+                return false;
+            }
+            return true;
+        }
+
+        const user = checkAuth();
+        if (user) document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        if (!redirectIfNoPermission('editarComentarios')) {}
+
+        let currentItem = null;
+        let productoData = null;
+
+        async function registrarMovimiento(usuario, accion, detalle) {
+            try {
+                await /* TODO: replace with Firebase - fetch(`${API_URL}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ usuario, accion, detalle }) */
+                });
+            } catch (e) { console.error("Error registrando movimiento:", e); }
+        }
+
+        document.getElementById('btnBuscar').onclick = async () => {
+            const val = document.getElementById('searchItem').value.trim();
+            if (!val) { alert("Please enter an Item number"); return; }
+
+            const btnBuscar = document.getElementById('btnBuscar');
+            btnBuscar.innerHTML = "🔍 SEARCHING..."; btnBuscar.disabled = true;
+
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/buscar?item=${encodeURIComponent(val)}`) */;
+                const data = await resp.json();
+                if (!data.success) {
+                    alert("❌ Item not found. Check the number.");
+                    resetForm();
+                    return;
+                }
+
+                productoData = data.producto;
+                currentItem = productoData["Item #"];
+
+                document.getElementById('item-info').style.display = 'block';
+                document.getElementById('current-item').textContent = currentItem;
+
+                const currentStatus = productoData["PPAP overall status"] || "No status";
+                const statusElement = document.getElementById('current-status');
+                statusElement.textContent = currentStatus;
+                statusElement.className = "status-badge ";
+                if (currentStatus.toLowerCase().includes("approved")) statusElement.classList.add("status-approved");
+                else if (currentStatus.toLowerCase().includes("pending")) statusElement.classList.add("status-pending");
+                else if (currentStatus.toLowerCase().includes("rejected")) statusElement.classList.add("status-rejected");
+                else statusElement.classList.add("status-inprogress");
+
+                try {
+                    const movResp = await /* TODO: replace with Firebase - fetch(`${API_URL}/movimientos`) */;
+                    const movData = await movResp.json();
+                    if (movData.success) {
+                        const movItem = movData.movimientos.find(m => m.detalle && m.detalle.includes(`Item: ${currentItem}`));
+                        if (movItem) {
+                            const lastDate = movItem.fecha ? new Date(movItem.fecha).toLocaleDateString() : "Unknown";
+                            document.getElementById('last-update').textContent = lastDate;
+                        }
+                    }
+                } catch (e) { /* ignorar */ }
+
+                const camposAMostrar = [
+                    "Item #", "Estatus", "Programmer", "PPAP Part Number",
+                    "Component description", "Reason for Change", "Validation date", "PPAP overall status"
+                ];
+                const container = document.getElementById('fields-container');
+                container.innerHTML = '';
+
+                camposAMostrar.forEach(campo => {
+                    const div = document.createElement('div');
+                    div.className = 'field-group';
+                    div.innerHTML = `
+                        <label>${campo}</label>
+                        <div class="readonly-field">${productoData[campo] || 'N/A'}</div>
+                    `;
+                    container.appendChild(div);
+                });
+
+                const commentsDiv = document.createElement('div');
+                commentsDiv.className = 'field-group comments-field';
+                commentsDiv.innerHTML = `
+                    <label>Comments(detalle) (EDITABLE)</label>
+                    <textarea id="editable-comments" placeholder="Enter comments here...">${productoData["Comments(detalle)"] || ''}</textarea>
+                `;
+                container.appendChild(commentsDiv);
+
+                container.style.display = 'grid';
+                document.getElementById('action-buttons').style.display = 'flex';
+
+            } catch (error) {
+                console.error("Error searching:", error);
+                alert("Error connecting to database.");
+            } finally {
+                btnBuscar.innerHTML = "🔍 SEARCH ITEM"; btnBuscar.disabled = false;
+            }
+        };
+
+        function resetForm() {
+            document.getElementById('fields-container').innerHTML = '';
+            document.getElementById('fields-container').style.display = 'none';
+            document.getElementById('action-buttons').style.display = 'none';
+            document.getElementById('item-info').style.display = 'none';
+            currentItem = null; productoData = null;
+        }
+
+        document.getElementById('btnCancelar').onclick = resetForm;
+
+        document.getElementById('btnGuardarComentario').onclick = async () => {
+            if (!currentItem) { alert("First search for a record to edit"); return; }
+            const nuevoComentario = document.getElementById('editable-comments').value.trim();
+            if (!nuevoComentario && !confirm("Do you want to leave the comments field empty?")) return;
+            if (!confirm("Are you sure you want to update the comments? Changes will be saved in history.")) return;
+
+            const btn = document.getElementById('btnGuardarComentario');
+            btn.innerHTML = "⏳ SAVING..."; btn.disabled = true;
+
+            try {
+                const updateData = {
+                    "Comments(detalle)": nuevoComentario,
+                    usuario: user.usuario
+                };
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/${currentItem}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(updateData) */
+                });
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+
+                await registrarMovimiento(
+                    user.usuario,
+                    "Comments Edit",
+                    `Item: ${currentItem} - Comments updated`
+                );
+
+                alert("✅ Comments updated successfully");
+                document.getElementById('btnBuscar').click();
+            } catch (e) {
+                console.error("Error updating:", e);
+                alert("❌ Error updating in database: " + e.message);
+            } finally {
+                btn.innerHTML = "💾 SAVE COMMENTS"; btn.disabled = false;
+            }
+        };
+
+        document.getElementById('searchItem').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') document.getElementById('btnBuscar').click();
+        });
+
+        window.addEventListener('load', function() {
+            document.getElementById('searchItem').focus();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete DNCARS Request</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.bg-blue { background: #eaf0fb; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .vc2-header { color: white; text-align: center; padding: 12px 0; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; width: 100%; border-bottom: 3px solid #0099cc; }
+        .dncars-wrapper { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .top-bar { background: white; border-radius: 8px; padding: 12px 20px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-back { background: #2c3e50; color: white; }
+        .btn-primary { background: #003366; color: white; }
+        .btn-danger { background: #e74c3c; color: white; width: 100%; padding: 14px; font-size: 16px; }
+        .content-card { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+        .section-title { border-bottom: 2px solid #0099cc; padding-bottom: 10px; color: #2c3e50; margin-top: 0; }
+        .search-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-row input { flex: 1; padding: 12px; border: 2px solid #3498db; border-radius: 6px; font-size: 14px; }
+        .info-box { background: #f8f9fa; border-left: 5px solid #e74c3c; padding: 15px; border-radius: 6px; margin: 15px 0; display: none; }
+        .info-box p { margin: 5px 0; font-size: 13px; }
+        .corporate-footer { background: linear-gradient(to right, #003366, #0056a9); color: rgba(255,255,255,0.85); text-align: center; padding: 14px; font-size: 12px; margin-top: 30px; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container"><img src="logos/logo_smp.png" alt="SMP Logo"></div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <div class="vc2-container"><div class="vc2-header">📦 Supplier Claims — Delete Request</div></div>
+    <header><h1>Supplier Claims</h1></header>
+
+    <div class="dncars-wrapper">
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="location.href='index3.html'">← GO BACK</button>
+        </div>
+
+        <div class="content-card">
+            <h3 class="section-title">🗑️ Request Deletion of DNCARS Record</h3>
+            <p style="color:#7f8c8d; font-size:13px;">Enter the ID of the record you want to delete.</p>
+
+            <div class="search-row">
+                <input type="number" id="searchId" placeholder="Enter record ID (e.g., 123)">
+                <button class="btn btn-primary" onclick="buscarRegistro()">🔍 SEARCH</button>
+            </div>
+
+            <div id="infoBox" class="info-box">
+                <h4 style="color:#e74c3c; margin:0 0 10px;">⚠️ Record Found</h4>
+                <div id="infoData"></div>
+                <button class="btn btn-danger" id="btnEliminar" style="margin-top:15px;" onclick="solicitarEliminacion()">
+                    📨 SEND DELETE REQUEST
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        const user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) window.location.href = "login.html";
+        document.getElementById('userDisplay').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+        let currentId = null;
+        let currentData = null;
+
+        async function buscarRegistro() {
+            const id = document.getElementById('searchId').value.trim();
+            if (!id) return alert('Enter a record ID');
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/dncars/${id}`) */;
+                const data = await resp.json();
+                if (!data.success) {
+                    alert('Record not found');
+                    document.getElementById('infoBox').style.display = 'none';
+                    return;
+                }
+                currentId = data.data.id;
+                currentData = data.data;
+                const html = `
+                    <p><strong>ID:</strong> ${currentData.id}</p>
+                    <p><strong>Part Number:</strong> ${currentData["Part Number"] || 'N/A'}</p>
+                    <p><strong>Name:</strong> ${currentData.Name || 'N/A'}</p>
+                    <p><strong>Supplier:</strong> ${currentData["Supplier Name"] || 'N/A'}</p>
+                    <p><strong>QE:</strong> ${currentData.QE || 'N/A'}</p>
+                    <p><strong>Buyer:</strong> ${currentData.Buyer || 'N/A'}</p>
+                `;
+                document.getElementById('infoData').innerHTML = html;
+                document.getElementById('infoBox').style.display = 'block';
+            } catch (err) {
+                alert('Error: ' + err.message);
+            }
+        }
+
+        async function solicitarEliminacion() {
+            if (!currentId) return;
+            if (!confirm('¿Estás seguro de solicitar la eliminación de este registro? Se notificará al administrador.')) return;
+
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/dncars/solicitudes`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        accion: 'DELETE',
+                        target_id: currentId,
+                        datos: {},  // no se necesitan datos para DELETE
+                        usuario: user.usuario
+                    }) */
+                });
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+                alert('✅ Solicitud de eliminación enviada. Recibirás un correo con la respuesta.');
+                window.location.href = 'index3.html';
+            } catch (err) {
+                alert('❌ Error: ' + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

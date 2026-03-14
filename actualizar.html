@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update PPAP - Master Track</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .status-select { padding: 8px 12px; border-radius: 5px; border: 1px solid #ddd; width: 100%; }
+        .status-approved { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+        .status-pending { background: #fff3cd; color: #856404; border-color: #ffeaa7; }
+        .status-rejected { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+        textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; min-height: 80px; }
+        .ppap-field-container-update { display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid #ddd; border-radius: 6px; background: #f9f9f9; margin-bottom: 10px; }
+        .ppap-checkbox-update { width: 20px; height: 20px; }
+        .ppap-field-container-update.na-mode { background: #e8e8e8; }
+        .ppap-field-container-update.na-mode .ppap-file-input-update { display: none; }
+        .vc2-header { background: linear-gradient(to right, #003366, #0056a9); color: white; text-align: center; padding: 12px 0; font-size: 32px; font-weight: bold; }
+        .pdf-section { background: #f8f9fa; border-radius: 10px; padding: 15px; margin-bottom: 20px; border: 1px solid #e0e0e0; }
+        .pdf-container { width: 100%; height: 300px; border: 2px dashed #3498db; display: flex; align-items: center; justify-content: center; background: white; }
+        .filter-group { margin-bottom: 10px; }
+        .filter-group label { font-weight: bold; font-size: 12px; display: block; margin-bottom: 4px; }
+        .filter-group input, .filter-group select, .filter-group textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .validation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality System</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <div class="vc2-container"></div>
+    <header><h1>Update PPAP Record</h1></header>
+    
+    <div style="padding: 20px; max-width: 1200px; margin: auto;">
+        <div style="background: white; border-radius: 10px; padding: 30px; display: grid; grid-template-columns: 1fr 400px; gap: 25px;">
+            <div>
+                <div style="margin-bottom: 25px; display: flex; gap: 10px;">
+                    <input type="text" id="searchItem" placeholder="Enter Item #..." style="flex:1; padding: 14px; border: 2px solid #ddd;">
+                    <button id="btnBuscar" style="padding: 14px 25px; background: #2c3e50; color: white; border: none; cursor: pointer;">SEARCH ITEM</button>
+                </div>
+                <div id="current-info" style="display: none; background: #f8f9fa; padding: 15px; border-left: 5px solid #3498db;">
+                    <h4>Item: <span id="current-item-display"></span></h4>
+                </div>
+                <div id="edit-form" style="display: none; grid-template-columns: 1fr 1fr; gap: 15px; margin-top:20px;"></div>
+
+                <!-- Procesos PPAP -->
+                <div id="ppap-processes-section" style="display: none; margin-top:20px;"></div>
+
+                <!-- Nuevos campos (se llenarán al cargar) -->
+                <div id="new-fields-container" style="display:none; margin-top:20px;">
+                    <h3>💰 Financial & Supplier Info</h3>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+                        <div class="filter-group"><label>Anual PPV</label><input type="text" id="upd_Anual_PPV"></div>
+                        <div class="filter-group"><label>New Supplier</label><input type="text" id="upd_New_Supplier"></div>
+                        <div class="filter-group"><label>Actual supplier</label><input type="text" id="upd_Actual_supplier"></div>
+                        <div class="filter-group"><label>Reason for Change</label><input type="text" id="upd_Reason_for_Change"></div>
+                        <div class="filter-group"><label>Test Plan</label><input type="text" id="upd_Test_Plan"></div>
+                        <div class="filter-group"><label>OE/SMK Customer</label><input type="text" id="upd_OE_SMK_Customer"></div>
+                        <div class="filter-group"><label>UPDATE</label><input type="text" id="upd_UPDATE"></div>
+                    </div>
+                    <h3>📋 Customer & Validation Section</h3>
+                    <div class="validation-grid">
+                        <div class="filter-group"><label>Customer Approval Status</label><input type="text" id="upd_Customer_Approval_Status"></div>
+                        <div class="filter-group"><label>PV Result</label><input type="text" id="upd_PV_Result"></div>
+                    </div>
+                </div>
+
+                <div id="action-buttons" style="display: none; margin-top: 20px;">
+                    <button id="btnUpdate" style="width:100%; padding: 16px; background: #f39c12; color: white; border: none; font-weight: bold; cursor: pointer;">💾 SAVE CHANGES</button>
+                </div>
+            </div>
+
+            <div style="border-left: 1px solid #eee; padding-left: 25px;">
+                <h3 style="text-align: center;">📄 PSW & PV Documents</h3>
+                <div class="pdf-section">
+                    <h4>Part Submission Warrant (PSW)</h4>
+                    <div class="pdf-container" id="current-pdf-psw">No PSW</div>
+                    <input type="file" id="fileInputPSW" accept=".pdf" style="display: none;">
+                    <button id="btnSubirPSW" style="width:100%; padding:10px; margin-top:10px;">📄 UPLOAD PSW PDF</button>
+                </div>
+                <div class="pdf-section">
+                    <h4>Process Validation (PV)</h4>
+                    <div class="pdf-container" id="current-pdf-pv">No PV</div>
+                    <input type="file" id="fileInputPV" accept=".pdf" style="display: none;">
+                    <button id="btnSubirPV" style="width:100%; padding:10px; margin-top:10px;">📄 UPLOAD PV PDF</button>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="location.href='index.html'" style="padding: 10px 25px; background: #95a5a6; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">
+                ← BACK TO HOME
+            </button>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | PPAP Master Track System v3.0<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+        function redirectIfNoPermission(action) {
+            if (!checkPermission(action)) {
+                alert("You don't have permission to access this function");
+                window.location.href = "index.html";
+                return false;
+            }
+            return true;
+        }
+
+        const camposDB = [
+            "Item #", "PPAP Part Number", "Product type", "Component description", "PRP5/Area", "Quality Lead",
+            "Samples received", "Location", "Programmer", "Validation date", "Dimensional",
+            "Comments(detalle)", "Responsible", "Estatus", "Revision",
+            "PPAP type OE/SM/After Market"
+        ];
+
+        const ppapProcesses = [
+            { field: "1 Design records", initials: "DR" },
+            { field: "2 ECN document", initials: "ECN" },
+            { field: "3 Customer eng approval", initials: "CEA" },
+            { field: "4 Design FMEA", initials: "DFMEA" },
+            { field: "5 Process Flow Diagram", initials: "PFD" },
+            { field: "6 PFMEA", initials: "PFMEA" },
+            { field: "7 Control Plan", initials: "CP" },
+            { field: "8 MSA Studies", initials: "MSA" },
+            { field: "9 Dimensional results", initials: "DIM" },
+            { field: "10 Material, performance test result", initials: "MAT" },
+            { field: "11 Initial Process Studies", initials: "IPS" },
+            { field: "12 Qualify Lab Documentation", initials: "QLD" },
+            { field: "13 Appereance Approval Report", initials: "AAR" },
+            { field: "14 Sample product", initials: "SP" },
+            { field: "15 Checking Aids", initials: "CA" },
+            { field: "16 Record of compliance", initials: "RC" },
+            { field: "17 Bulk material checklist", initials: "BMC" },
+            { field: "18 PSW (Full or Interim)", initials: "PSW" }
+        ];
+
+        let currentItem = null;
+        let productoData = null;
+        const user = checkAuth();
+
+        async function uploadPDFLocal(file, itemNumber, tipo) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('usuario', user.usuario);
+            formData.append('tipo', tipo);
+            
+            const response = await /* TODO: replace with Firebase - fetch(`${API_URL}/pdfs/${itemNumber}/upload`, {
+                method: 'POST',
+                body: formData
+            }) */;
+            return await response.json();
+        }
+
+        async function registrarMovimiento(usuario, accion, detalle) {
+            try {
+                await /* TODO: replace with Firebase - fetch(`${API_URL}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ usuario, accion, detalle }) */
+                });
+            } catch (e) { console.error("Error registrando movimiento:", e); }
+        }
+
+        document.getElementById('btnBuscar').onclick = async () => {
+            const val = document.getElementById('searchItem').value.trim();
+            if (!val) return alert("Enter Item #");
+            const btn = document.getElementById('btnBuscar');
+            btn.innerHTML = "🔍 SEARCHING..."; 
+            // ══════════════════════════════════════════════════════════
+            // TODO: FILE UPLOAD - Files go to GitHub
+            // Example flow:
+            // 1. Get file from input: const file = document.getElementById('fileInput').files[0];
+            // 2. Upload to GitHub via API:
+            //    POST https://api.github.com/repos/{owner}/{repo}/contents/{path}
+            //    Headers: { Authorization: 'token YOUR_PAT', 'Content-Type': 'application/json' }
+            //    Body: { message: 'Upload file', content: btoa(fileContent) }
+            // 3. Save returned GitHub URL to Firestore document
+            // ══════════════════════════════════════════════════════════
+            btn.disabled = true;
+
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/buscar?item=${encodeURIComponent(val)}`) */;
+                const data = await resp.json();
+                if (!data.success || !data.producto) {
+                    alert("Item not found");
+                    return;
+                }
+                productoData = data.producto;
+                currentItem = productoData["Item #"];
+
+                document.getElementById('current-info').style.display = 'block';
+                document.getElementById('current-item-display').textContent = currentItem;
+
+                // Llenar campos principales
+                const form = document.getElementById('edit-form');
+                form.innerHTML = '';
+                camposDB.forEach(c => {
+                    const safeId = c.replace(/[^a-zA-Z0-9]/g, "_");
+                    const div = document.createElement('div');
+                    div.innerHTML = `<label style="font-weight:bold; font-size:12px;">${c}</label><input type="text" id="upd_${safeId}" value="${productoData[c] || ''}" style="width:100%; padding:8px;">`;
+                    form.appendChild(div);
+                });
+                form.style.display = 'grid';
+
+                // Llenar nuevos campos
+                document.getElementById('upd_Anual_PPV').value = productoData["Anual PPV"] || '';
+                document.getElementById('upd_New_Supplier').value = productoData["New Supplier"] || '';
+                document.getElementById('upd_Actual_supplier').value = productoData["Actual supplier"] || '';
+                document.getElementById('upd_Reason_for_Change').value = productoData["Reason for Change"] || '';
+                document.getElementById('upd_Test_Plan').value = productoData["Test Plan"] || '';
+                document.getElementById('upd_OE_SMK_Customer').value = productoData["OE/SMK Customer"] || '';
+                document.getElementById('upd_UPDATE').value = productoData["UPDATE"] || '';
+                document.getElementById('upd_Customer_Approval_Status').value = productoData["Customer Approval Status"] || '';
+                document.getElementById('upd_PV_Result').value = productoData["PV Result"] || '';
+                document.getElementById('new-fields-container').style.display = 'block';
+
+                // PPAP processes
+                const ppapContainer = document.getElementById('ppap-processes-section');
+                ppapContainer.innerHTML = '<h3>PPAP Documents</h3><div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;"></div>';
+                const grid = ppapContainer.querySelector('div');
+                ppapProcesses.forEach(p => {
+                    const safeId = p.field.replace(/\n/g, "_").replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "");
+                    const fieldValue = productoData[p.field] || '';
+                    const hasFile = fieldValue.startsWith('PDF:') || fieldValue.toUpperCase() === 'YES';
+                    grid.innerHTML += `
+                        <div class="ppap-field-container-update ${hasFile ? '' : 'na-mode'}" id="cont_${safeId}">
+                            <input type="checkbox" class="ppap-checkbox-update" id="chk_${safeId}" ${hasFile ? 'checked' : ''} onchange="toggleUpdate('${safeId}')">
+                            <label style="font-size:12px;">${p.field.replace(/\n/g, " ")}</label>
+                            <input type="file" class="ppap-file-input-update" id="file_${safeId}" accept=".pdf" data-initials="${p.initials}" style="${hasFile ? '' : 'display:none'}">
+                        </div>`;
+                });
+                ppapContainer.style.display = 'block';
+                document.getElementById('action-buttons').style.display = 'block';
+
+                // Mostrar PDFs actuales - obtener el más reciente
+                try {
+                    const pdfsResp = await /* TODO: replace with Firebase - fetch(`${API_URL}/pdfs/${currentItem}`) */;
+                    const pdfsData = await pdfsResp.json();
+                    if (pdfsData.success) {
+                        // Filtrar archivos PSW (incluye patrón)
+                        const pswFiles = pdfsData.files.filter(f => 
+                            f.filename.includes('PSW') || f.filename.match(/^P-\d+_\d{4}-\d{2}-\d{2}\.pdf$/)
+                        );
+                        // Ordenar por fecha de modificación (más reciente primero)
+                        pswFiles.sort((a, b) => new Date(b.modified) - new Date(a.modified));
+                        const psw = pswFiles[0];
+
+                        // Filtrar archivos PV
+                        const pvFiles = pdfsData.files.filter(f => 
+                            f.filename.includes('PV') || f.filename.match(/^P-\d+-2-\d{4}-\d{2}-\d{2}\.pdf$/)
+                        );
+                        pvFiles.sort((a, b) => new Date(b.modified) - new Date(a.modified));
+                        const pv = pvFiles[0];
+
+                        document.getElementById('current-pdf-psw').innerHTML = psw ? `<iframe src="${API_URL}/pdfs/${currentItem}/${psw.filename}" style="width:100%;height:100%"></iframe>` : 'No PSW found';
+                        document.getElementById('current-pdf-pv').innerHTML = pv ? `<iframe src="${API_URL}/pdfs/${currentItem}/${pv.filename}" style="width:100%;height:100%"></iframe>` : 'No PV found';
+                    }
+                } catch (e) { console.error(e); }
+
+            } catch (error) {
+                console.error(error);
+                alert("Error searching item");
+            } finally {
+                btn.innerHTML = "SEARCH ITEM"; btn.disabled = false;
+            }
+        };
+
+        window.toggleUpdate = (safeId) => {
+            const chk = document.getElementById(`chk_${safeId}`);
+            const file = document.getElementById(`file_${safeId}`);
+            const cont = document.getElementById(`cont_${safeId}`);
+            if (chk.checked) { file.style.display = 'block'; cont.classList.remove('na-mode'); }
+            else { file.style.display = 'none'; cont.classList.add('na-mode'); }
+        };
+
+        document.getElementById('btnSubirPSW').onclick = () => document.getElementById('fileInputPSW').click();
+        document.getElementById('fileInputPSW').onchange = async function() {
+            if (!this.files[0] || !currentItem) return;
+            try {
+                await uploadPDFLocal(this.files[0], currentItem, 'PSW');
+                await registrarMovimiento(user.usuario, "PSW uploaded", `Item: ${currentItem}`);
+                alert("✅ PSW uploaded");
+                location.reload();
+            } catch(e) { alert("Error uploading PSW: " + e.message); }
+        };
+
+        document.getElementById('btnSubirPV').onclick = () => document.getElementById('fileInputPV').click();
+        document.getElementById('fileInputPV').onchange = async function() {
+            if (!this.files[0] || !currentItem) return;
+            try {
+                await uploadPDFLocal(this.files[0], currentItem, 'PV');
+                await registrarMovimiento(user.usuario, "PV uploaded", `Item: ${currentItem}`);
+                alert("✅ PV uploaded");
+                location.reload();
+            } catch(e) { alert("Error uploading PV: " + e.message); }
+        };
+
+        document.getElementById('btnUpdate').onclick = async () => {
+            if (!currentItem) return;
+            if (!checkPermission('actualizar')) {
+                alert("You don't have permission to update");
+                return;
+            }
+
+            const btn = document.getElementById('btnUpdate');
+            btn.innerHTML = "⏳ Saving..."; btn.disabled = true;
+
+            try {
+                const newData = {};
+                camposDB.forEach(c => {
+                    const safeId = c.replace(/[^a-zA-Z0-9]/g, "_");
+                    newData[c] = document.getElementById(`upd_${safeId}`).value;
+                });
+
+                // Nuevos campos
+                newData["Anual PPV"] = document.getElementById('upd_Anual_PPV').value;
+                newData["New Supplier"] = document.getElementById('upd_New_Supplier').value;
+                newData["Actual supplier"] = document.getElementById('upd_Actual_supplier').value;
+                newData["Reason for Change"] = document.getElementById('upd_Reason_for_Change').value;
+                newData["Test Plan"] = document.getElementById('upd_Test_Plan').value;
+                newData["OE/SMK Customer"] = document.getElementById('upd_OE_SMK_Customer').value;
+                newData["UPDATE"] = document.getElementById('upd_UPDATE').value;
+                newData["Customer Approval Status"] = document.getElementById('upd_Customer_Approval_Status').value;
+                newData["PV Result"] = document.getElementById('upd_PV_Result').value;
+
+                // Procesar PPAP: subir nuevos PDFs y actualizar campos
+                for (const p of ppapProcesses) {
+                    const safeId = p.field.replace(/\n/g, "_").replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "");
+                    const chk = document.getElementById(`chk_${safeId}`);
+                    const fileIn = document.getElementById(`file_${safeId}`);
+                    if (!chk.checked) {
+                        newData[p.field] = 'N/A';
+                    } else if (fileIn.files.length > 0) {
+                        // Hay un nuevo archivo, subirlo
+                        const result = await uploadPDFLocal(fileIn.files[0], currentItem, p.initials);
+                        if (result.success) {
+                            newData[p.field] = `PDF:${result.filename}`;
+                        } else {
+                            throw new Error(`Error uploading ${p.initials}: ${result.message}`);
+                        }
+                    } else {
+                        // Mantener el valor anterior (si existe)
+                        newData[p.field] = productoData[p.field] || '';
+                    }
+                }
+
+                // Actualizar producto
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/${currentItem}`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ...newData, usuario: user.usuario }) */
+                });
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+
+                await registrarMovimiento(user.usuario, "Update", `Item: ${currentItem}`);
+
+                alert("✅ Updated Successfully");
+                location.reload();
+            } catch(e) {
+                alert("Error: " + e.message);
+                btn.disabled = false; btn.innerHTML = "💾 SAVE CHANGES";
+            }
+        };
+
+        window.addEventListener('load', () => {
+            if (user) document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            redirectIfNoPermission('actualizar');
+        });
+    </script>
+</body>
+</html>

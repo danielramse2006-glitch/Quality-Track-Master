@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update CN - SMP</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body.bg-blue { background: #eaf0fb; font-family: 'Segoe UI', Arial, sans-serif; margin: 0; }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .vc2-header { color: white; text-align: center; padding: 12px 0; font-size: 28px; font-weight: bold; letter-spacing: 2px; margin: 0; width: 100%; border-bottom: 3px solid #0099cc; }
+        .cn-wrapper { max-width: 700px; margin: 0 auto; padding: 20px; }
+        .top-bar { background: white; border-radius: 8px; padding: 12px 20px; display: flex; gap: 10px; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .btn { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.15s; }
+        .btn:hover { opacity: 0.88; }
+        .btn-back { background: #2c3e50; color: white; }
+        .btn-primary { background: #003366; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .content-card { background: white; border-radius: 8px; padding: 25px; box-shadow: 0 2px 5px rgba(0,0,0,0.08); margin-bottom: 16px; }
+        .section-title { border-bottom: 2px solid #0099cc; padding-bottom: 10px; color: #2c3e50; margin-top: 0; font-size: 18px; }
+        .search-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-row input { flex: 1; padding: 12px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .search-row input:focus { outline: none; border-color: #003366; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+        .full { grid-column: span 2; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: 600; font-size: 12px; color: #2c3e50; margin-bottom: 6px; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px 12px; border: 1.5px solid #ddd; border-radius: 6px; font-size: 14px; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #003366; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .form-group input:read-only { background: #f0f0f0; cursor: not-allowed; }
+        .btn-submit { width: 100%; padding: 14px; font-size: 15px; background: #f39c12; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-submit:hover { background: #e67e22; }
+        .corporate-footer { background: linear-gradient(to right, #003366, #0056a9); color: rgba(255,255,255,0.85); text-align: center; padding: 14px; font-size: 12px; margin-top: 30px; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container"><img src="logos/logo_smp.png" alt="SMP Logo"></div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color:white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Usuario Demo</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+    <div class="vc2-container"><div class="vc2-header">📄 CN Management System</div></div>
+    <header><h1>Actualizar CN</h1></header>
+
+    <div class="cn-wrapper">
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="location.href='cn.html'">← GO BACK</button>
+        </div>
+
+        <!-- Panel de búsqueda -->
+        <div class="content-card">
+            <h3 class="section-title">🔍 Buscar CN</h3>
+            <div class="search-row">
+                <input type="text" id="searchInput" placeholder="Ingrese código o número CN (ej. AV-M02-90, 2026-0150)">
+                <button class="btn btn-primary" onclick="buscarRegistro()">Buscar</button>
+            </div>
+            <div id="searchResult" style="display:none; margin-top:10px; padding:10px; background:#e8f4fc; border-radius:4px;">
+                <span>✅ Registro encontrado: AV-M02-90</span>
+            </div>
+        </div>
+
+        <!-- Formulario de edición (inicialmente oculto) -->
+        <div id="editFormContainer" class="content-card" style="display:none;">
+            <h3 class="section-title">✏️ Editar CN</h3>
+            <form id="formUpdate" onsubmit="event.preventDefault(); alert('Cambios guardados (simulado)');">
+                <!-- Campos de solo lectura (identificadores) -->
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Código</label>
+                        <input type="text" id="codigo" readonly value="AV-M02-90">
+                    </div>
+                    <div class="form-group">
+                        <label>Número CN</label>
+                        <input type="text" id="numero_cn" readonly value="2026-0150">
+                    </div>
+                </div>
+
+                <!-- Campos editables -->
+                <div class="form-group full">
+                    <label>Requisitor *</label>
+                    <input type="text" id="requisitor" required value="Juan Pérez">
+                </div>
+                <div class="form-group full">
+                    <label>Descripción</label>
+                    <textarea id="descripcion" rows="4">Cambio de material en componente X</textarea>
+                </div>
+                <div class="form-group full">
+                    <label>Status</label>
+                    <select id="status">
+                        <option value="Iniciado" selected>Iniciado</option>
+                        <option value="Finalizado">Finalizado</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">💾 GUARDAR CAMBIOS</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        // Simulación de usuario y fecha
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        // Función de búsqueda simulada
+        window.buscarRegistro = function() {
+            const term = document.getElementById('searchInput').value.trim();
+            if (!term) {
+                alert('Ingrese un término de búsqueda');
+                return;
+            }
+            // Simular que siempre encuentra el registro
+            document.getElementById('searchResult').style.display = 'block';
+            document.getElementById('editFormContainer').style.display = 'block';
+            // Aquí podrías cargar datos reales según el término
+        };
+    </script>
+</body>
+</html>

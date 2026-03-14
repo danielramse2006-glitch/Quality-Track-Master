@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New PPAP Registration</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .required-field { border-color: #e74c3c !important; background-color: #fff8f8 !important; }
+        .field-note { font-size: 10px; color: #7f8c8d; margin-top: 2px; }
+        .status-message { font-size: 11px; padding: 4px 8px; border-radius: 4px; margin-top: 4px; display: none; }
+        .btn-disabled { opacity: 0.6; cursor: not-allowed !important; }
+        .item-suggestion { background: #e3f2fd; padding: 10px 15px; border-radius: 6px; margin-bottom: 15px; border-left: 4px solid #2196f3; display: none; }
+        .item-suggestion strong { color: #1976d2; font-size: 14px; }
+        .item-suggestion button { background: #2196f3; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; margin-left: 10px; font-size: 11px; font-weight: bold; }
+        textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ddd; border-radius: 4px; font-family: inherit; font-size: 13px; resize: vertical; min-height: 80px; }
+        .ppap-field-container { display: flex; align-items: center; gap: 10px; padding: 10px; border: 2px solid #ddd; border-radius: 6px; background: #f9f9f9; }
+        .ppap-checkbox { width: 20px; height: 20px; cursor: pointer; }
+        .ppap-file-input { flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; }
+        .ppap-field-container.na-mode { background: #e8e8e8; border-color: #999; }
+        .ppap-field-container.na-mode .ppap-file-input { display: none; }
+        .ppap-na-label { color: #999; font-style: italic; font-size: 13px; }
+        .ppap-label { font-size: 12px; font-weight: bold; color: #2c3e50; margin-bottom: 5px; }
+        .vc2-header { background: linear-gradient(to right, #003366, #0056a9); color: white; text-align: center; padding: 12px 0; font-size: 32px; font-weight: bold; letter-spacing: 2px; margin: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .loading-indicator { display: inline-block; margin-left: 10px; color: #3498db; font-size: 12px; }
+        .validation-error { color: #e74c3c; font-size: 11px; margin-top: 5px; display: none; }
+        .filter-group { margin-bottom: 10px; }
+        .filter-group label { font-weight: bold; font-size: 12px; display: block; margin-bottom: 4px; }
+        .filter-group input, .filter-group select, .filter-group textarea { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        .validation-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+    
+    <div class="vc2-container"></div>
+    <header><h1>New PPAP Registration</h1></header>
+    
+    <div style="padding:20px; max-width:1200px; margin:auto; background:white; color:black; border-radius:10px;">
+        <h2 style="color: #2c3e50;">New PPAP Registration</h2>
+        
+        <div id="item-suggestion" class="item-suggestion">
+            <strong>💡 Suggested next Item #: <span id="suggested-item"></span></strong>
+            <button onclick="useSuggestedItem()">Use This Number</button>
+            <span class="loading-indicator" id="loading-suggestion">🔄 Loading...</span>
+        </div>
+        
+        <!-- Contenedor del formulario principal -->
+        <div id="form-container" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;"></div>
+
+        <!-- Nuevos campos (financieros y proveedor) -->
+        <h3 style="margin-top:20px;">💰 Financial & Supplier Info</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
+            <div class="filter-group">
+                <label>Anual PPV</label>
+                <input type="text" id="ins_Anual_PPV" placeholder="$">
+            </div>
+            <div class="filter-group">
+                <label>New Supplier</label>
+                <input type="text" id="ins_New_Supplier">
+            </div>
+            <div class="filter-group">
+                <label>Actual Supplier</label>
+                <input type="text" id="ins_Actual_supplier">
+            </div>
+            <div class="filter-group">
+                <label>Reason for Change</label>
+                <input type="text" id="ins_Reason_for_Change">
+            </div>
+            <div class="filter-group">
+                <label>Test Plan</label>
+                <input type="text" id="ins_Test_Plan">
+            </div>
+            <div class="filter-group">
+                <label>OE/SMK Customer</label>
+                <input type="text" id="ins_OE_SMK_Customer">
+            </div>
+            <div class="filter-group">
+                <label>UPDATE</label>
+                <input type="text" id="ins_UPDATE">
+            </div>
+        </div>
+        
+        <h3 style="margin-top: 30px; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;">
+            📋 PPAP Documentation Checklist (18 Processes)
+        </h3>
+        <p style="font-size: 12px; color: #7f8c8d; margin-bottom: 20px;">
+            ✅ Check the box to enable PDF upload | ⬜ Leave unchecked to mark as N/A
+        </p>
+        <div id="ppap-container" style="display:grid; grid-template-columns:1fr 1fr; gap:15px;"></div>
+
+        <!-- Sección de validación después de los procesos -->
+        <h3 style="margin-top:20px;">📋 Customer & Validation Section</h3>
+        <div class="validation-grid">
+            <div class="filter-group">
+                <label>Customer Approval Status</label>
+                <input type="text" id="ins_Customer_Approval_Status">
+            </div>
+            <div class="filter-group">
+                <label>PV Result</label>
+                <input type="text" id="ins_PV_Result">
+            </div>
+        </div>
+
+        <div id="item-status" class="status-message"></div>
+        <div id="validation-errors" class="validation-error"></div>
+        <button id="btnGuardar" style="width:100%; margin-top:20px; padding:15px; background:linear-gradient(135deg, #27ae60, #2ecc71); color:white; font-weight:bold; cursor:pointer; border:none; border-radius:5px;">SAVE REGISTRATION</button>
+        
+        <div style="text-align: center; margin-top: 10px;">
+            <button onclick="location.href='index.html'" style="width:100%; padding:10px; background:#95a5a6; color:white; border:none; border-radius:5px; cursor:pointer; font-weight: bold;">
+                ← BACK TO HOME
+            </button>
+        </div>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+        function redirectIfNoPermission(action) {
+            if (!checkPermission(action)) {
+                alert("You don't have permission to access this function");
+                window.location.href = "index.html";
+                return false;
+            }
+            return true;
+        }
+
+        // Lista de campos principales (los que se generan automáticamente)
+        const camposDB = [
+            "Item #",
+            "PPAP Part Number",
+            "Product type",
+            "Component description",
+            "PRP5/Area",
+            "Quality Lead",
+            "Samples received",
+            "Location",
+            "Programmer",
+            "Validation date",
+            "Dimensional",
+            "Comments(detalle)",
+            "Responsible",
+            "Estatus",
+            "Revision",
+            "PPAP type OE/SM/After Market"
+        ];
+
+        const ppapProcesses = [
+            { field: "1 Design records", initials: "DR" },
+            { field: "2 ECN document", initials: "ECN" },
+            { field: "3 Customer eng approval", initials: "CEA" },
+            { field: "4 Design FMEA", initials: "DFMEA" },
+            { field: "5 Process Flow Diagram", initials: "PFD" },
+            { field: "6 PFMEA", initials: "PFMEA" },
+            { field: "7 Control Plan", initials: "CP" },
+            { field: "8 MSA Studies", initials: "MSA" },
+            { field: "9 Dimensional results", initials: "DIM" },
+            { field: "10 Material, performance test result", initials: "MAT" },
+            { field: "11 Initial Process Studies", initials: "IPS" },
+            { field: "12 Qualify Lab Documentation", initials: "QLD" },
+            { field: "13 Appereance Approval Report", initials: "AAR" },
+            { field: "14 Sample product", initials: "SP" },
+            { field: "15 Checking Aids", initials: "CA" },
+            { field: "16 Record of compliance", initials: "RC" },
+            { field: "17 Bulk material checklist", initials: "BMC" },
+            { field: "18 PSW (Full or Interim)", initials: "PSW" }
+        ];
+
+        const container = document.getElementById('form-container');
+        const ppapContainer = document.getElementById('ppap-container');
+        let suggestedItemNumber = null;
+
+        async function getNextItemNumber() {
+            try {
+                document.getElementById('loading-suggestion').style.display = 'inline-block';
+                const resp = await /* FIREBASE TODO: fetch(`${API_URL}/productos/next-item`) */;
+                const data = await resp.json();
+                if (data.success) {
+                    suggestedItemNumber = data.next_item;
+                    // Auto-llenar y sombrear el campo Item #
+                    const itemField = document.getElementById('ins_Item_');
+                    if (itemField) {
+                        itemField.value = suggestedItemNumber;
+                        itemField.style.background = '#e3f2fd';
+                        itemField.style.borderColor = '#2196f3';
+                        itemField.style.fontWeight = 'bold';
+                        itemField.style.color = '#1565c0';
+                        itemField.title = 'Número sugerido automáticamente. Puedes editarlo si lo necesitas.';
+                    }
+                    document.getElementById('item-suggestion').style.display = 'none';
+                }
+            } catch (error) {
+                console.error("Error getting next item:", error);
+            } finally {
+                document.getElementById('loading-suggestion').style.display = 'none';
+            }
+        }
+
+        // Generar campos principales automáticos
+        camposDB.forEach((c) => {
+            const div = document.createElement('div');
+            const safeId = c.replace(/\n/g, "_").replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "");
+            const isRequired = c === "Item #" || c === "PPAP Part Number";
+            let inputHtml = (c === "Comments(detalle)") ?
+                `<textarea id="ins_${safeId}" rows="4"></textarea>` :
+                `<input type="text" id="ins_${safeId}" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;" ${isRequired ? 'class="required-field"' : ''} autocomplete="off">`;
+            div.innerHTML = `<label style="font-size:12px; font-weight:bold; color: #2c3e50;">${c}${isRequired ? ' <span style="color:#e74c3c;">*</span>' : ''}</label>${inputHtml}${isRequired ? '<div class="field-note">Required field</div>' : ''}`;
+            container.appendChild(div);
+        });
+
+        // Generar checkboxes de PPAP
+        ppapProcesses.forEach((process, index) => {
+            const div = document.createElement('div');
+            const safeId = process.field.replace(/\n/g, "_").replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "");
+            const processNumber = index + 1;
+            div.innerHTML = `<div><label class="ppap-label">${processNumber}. ${process.field.replace(/\n/g, " ")}</label><div class="ppap-field-container" id="container_${safeId}"><input type="checkbox" class="ppap-checkbox" id="check_${safeId}" onchange="togglePPAPField('${safeId}')"><label for="check_${safeId}" style="cursor:pointer; font-size:12px; min-width:100px;">Enable / N/A</label><input type="file" class="ppap-file-input" id="file_${safeId}" accept=".pdf" data-initials="${process.initials}" disabled style="display:none;"><span class="ppap-na-label" id="na_${safeId}">⬜ Not applicable (N/A)</span><div id="error_${safeId}" class="validation-error">Please select a PDF file</div></div></div>`;
+            ppapContainer.appendChild(div);
+        });
+
+        window.togglePPAPField = function(safeId) {
+            const checkbox = document.getElementById(`check_${safeId}`);
+            const fileInput = document.getElementById(`file_${safeId}`);
+            const naLabel = document.getElementById(`na_${safeId}`);
+            const containerDiv = document.getElementById(`container_${safeId}`);
+            if (checkbox.checked) {
+                containerDiv.classList.remove('na-mode');
+                fileInput.disabled = false; fileInput.style.display = 'block'; naLabel.style.display = 'none';
+            } else {
+                containerDiv.classList.add('na-mode');
+                fileInput.disabled = true; fileInput.style.display = 'none'; fileInput.value = ''; naLabel.style.display = 'block';
+            }
+        };
+
+        async function checkItemExists(itemNumber) {
+            if (!itemNumber) return false;
+            const resp = await /* FIREBASE TODO: fetch(`${API_URL}/productos/exists?item=${encodeURIComponent(itemNumber)}`) */;
+            const data = await resp.json();
+            return data.success && data.exists;
+        }
+
+        async function uploadPDFLocal(file, itemNumber, tipo) {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('usuario', user.usuario);
+            formData.append('tipo', tipo);
+            
+            const response = await /* FIREBASE TODO: fetch(`${API_URL}/pdfs/${itemNumber}/upload`, {
+                method: 'POST',
+                body: formData
+            }) */;
+            return await response.json();
+        }
+
+        async function registrarMovimiento(usuario, accion, detalle) {
+            try {
+                await /* FIREBASE TODO: fetch(`${API_URL}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ usuario, accion, detalle }) */
+                });
+            } catch (e) {
+                console.error("Error registrando movimiento:", e);
+            }
+        }
+
+        const user = checkAuth();
+
+        document.getElementById('btnGuardar').onclick = async () => {
+            if (!user) return;
+            if (!redirectIfNoPermission('registrar')) return;
+
+            const itemField = document.getElementById('ins_Item_');
+            const itemValue = itemField.value.trim();
+            if (!itemValue) return alert("Item # is required");
+
+            if (await checkItemExists(itemValue)) {
+                alert("Item # already exists");
+                return;
+            }
+
+            if (!confirm("Are you sure you want to save?")) return;
+
+            const btn = document.getElementById('btnGuardar');
+            btn.innerHTML = "⏳ Saving..."; 
+            // ══════════════════════════════════════════════════════════
+            // TODO: FILE UPLOAD - Files go to GitHub
+            // Example flow:
+            // 1. Get file from input: const file = document.getElementById('fileInput').files[0];
+            // 2. Upload to GitHub via API:
+            //    POST https://api.github.com/repos/{owner}/{repo}/contents/{path}
+            //    Headers: { Authorization: 'token YOUR_PAT', 'Content-Type': 'application/json' }
+            //    Body: { message: 'Upload file', content: btoa(fileContent) }
+            // 3. Save returned GitHub URL to Firestore document
+            // ══════════════════════════════════════════════════════════
+            btn.disabled = true;
+
+            try {
+                // Recolectar datos principales
+                const data = {};
+                camposDB.forEach(c => {
+                    const safeId = c.replace(/\n/g, "_").replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "");
+                    data[c] = document.getElementById(`ins_${safeId}`).value.trim();
+                });
+
+                // Nuevos campos
+                data["Anual PPV"] = document.getElementById('ins_Anual_PPV').value.trim();
+                data["New Supplier"] = document.getElementById('ins_New_Supplier').value.trim();
+                data["Actual supplier"] = document.getElementById('ins_Actual_supplier').value.trim();
+                data["Reason for Change"] = document.getElementById('ins_Reason_for_Change').value.trim();
+                data["Test Plan"] = document.getElementById('ins_Test_Plan').value.trim();
+                data["OE/SMK Customer"] = document.getElementById('ins_OE_SMK_Customer').value.trim();
+                data["UPDATE"] = document.getElementById('ins_UPDATE').value.trim();
+                data["Customer Approval Status"] = document.getElementById('ins_Customer_Approval_Status').value.trim();
+                data["PV Result"] = document.getElementById('ins_PV_Result').value.trim();
+
+                // Subir PDFs de PPAP y recolectar nombres
+                for (const process of ppapProcesses) {
+                    const safeId = process.field.replace(/\n/g, "_").replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_]/g, "");
+                    const checkbox = document.getElementById(`check_${safeId}`);
+                    const fileInput = document.getElementById(`file_${safeId}`);
+                    if (checkbox.checked && fileInput.files.length > 0) {
+                        const result = await uploadPDFLocal(fileInput.files[0], itemValue, process.initials);
+                        if (result.success) {
+                            data[process.field] = `PDF:${result.filename}`;
+                        } else {
+                            throw new Error(`Error uploading ${process.initials}: ${result.message}`);
+                        }
+                    } else if (checkbox.checked) {
+                        // Marcado pero sin archivo - se puede marcar como YES o dejarlo vacío
+                        data[process.field] = 'YES';
+                    } else {
+                        data[process.field] = 'N/A';
+                    }
+                }
+
+                // Crear producto con todos los datos (incluyendo los nombres de PDF)
+                const respProd = await /* FIREBASE TODO: fetch(`${API_URL}/productos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ...data, usuario: user.usuario }) */
+                });
+                const resultProd = await respProd.json();
+                if (!resultProd.success) throw new Error(resultProd.message);
+
+                await registrarMovimiento(user.usuario, "New Register", `Item: ${itemValue}`);
+
+                alert("✅ Registration saved!");
+                location.href = 'index.html';
+            } catch (error) {
+                alert("❌ Error: " + error.message);
+                btn.innerHTML = "SAVE REGISTRATION"; btn.disabled = false;
+            }
+        };
+
+        window.addEventListener('load', async () => {
+            if (user) document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            await getNextItemNumber();
+        });
+    </script>
+</body>
+</html>

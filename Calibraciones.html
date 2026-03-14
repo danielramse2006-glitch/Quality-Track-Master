@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calibration System - SMP</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        /* ── Layout general igual que index ── */
+        body.bg-blue {
+            background: #eaf0fb;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+        }
+
+        /* Banner VC2 */
+        .vc2-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            background: linear-gradient(to right, #003366, #0056a9);
+        }
+        .vc2-header {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: white;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+            width: 100%;
+            border-bottom: 3px solid #0099cc;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Área principal */
+        .calib-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Barra de acciones */
+        .top-bar {
+            background: white;
+            border-radius: 8px;
+            padding: 15px 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            margin-bottom: 16px;
+        }
+        .search-box input {
+            padding: 10px 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 100%;
+        }
+        .search-box input:focus { outline: none; border-color: #3498db; }
+
+        /* Filtros */
+        .filters-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+        }
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .filter-item label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .filter-item select {
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            background: white;
+        }
+
+        /* Stats bar igual que index */
+        .stats-bar {
+            background: linear-gradient(135deg, #003366 0%, #0056a9 100%);
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .stat-item .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.85;
+        }
+        .stat-item .value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        /* Tabla */
+        .table-wrapper {
+            overflow-x: auto;
+            max-height: 580px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.07);
+        }
+        table {
+            min-width: 2000px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        thead th {
+            background: linear-gradient(to bottom, #003366, #004c8c);
+            color: white;
+            padding: 11px 10px;
+            font-size: 12px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        tbody td {
+            padding: 9px 10px;
+            font-size: 11px;
+            white-space: nowrap;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        tbody tr:hover { background: #f0f7ff; }
+        tbody tr.selected { background: #d6eaff !important; }
+
+        /* Badges */
+        .status-badge {
+            padding: 3px 9px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            color: white;
+            display: inline-block;
+            text-transform: uppercase;
+        }
+        .status-current    { background: #27ae60; }
+        .status-expired    { background: #e74c3c; }
+        .status-expiring-soon { background: #f39c12; }
+        .status-no-date    { background: #7f8c8d; }
+        /* Keep old names too for safety */
+        .status-vigente    { background: #27ae60; }
+        .status-vencido    { background: #e74c3c; }
+        .status-proximo    { background: #f39c12; }
+        .status-sin-fecha  { background: #7f8c8d; }
+
+        .badge-prp5 {
+            background-color: #e3f2fd;
+            color: #0c2461;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        .notas-cell {
+            max-width: 200px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .notas-cell:hover {
+            white-space: normal;
+            overflow: visible;
+            background: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Botones consistentes con index */
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+        .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn-success  { background: #27ae60; color: white; }
+        .btn-warning  { background: #f39c12; color: white; }
+        .btn-danger   { background: #e74c3c; color: white; }
+        .btn-info     { background: #3498db; color: white; }
+        .btn-primary  { background: #003366; color: white; }
+        .btn-back     { background: #2c3e50; color: white; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.55); overflow-y: auto; }
+        .modal-content { background-color: white; margin: 40px auto; padding: 0; border-radius: 12px; max-width: 800px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .modal-header { background: linear-gradient(135deg, #003366 0%, #0056a9 100%); color: white; padding: 20px 30px; border-radius: 12px 12px 0 0; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h2 { margin: 0; font-size: 18px; }
+        .close { color: white; font-size: 26px; font-weight: bold; cursor: pointer; background: none; border: none; }
+        .close:hover { opacity: 0.8; }
+        .modal-body { padding: 28px 30px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        .form-group label { font-weight: 600; margin-bottom: 6px; color: #2c3e50; font-size: 0.88em; }
+        .form-group input, .form-group select, .form-group textarea { padding: 9px 12px; border: 1.5px solid #dfe6e9; border-radius: 6px; font-size: 0.95em; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #003366; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .modal-footer { padding: 18px 30px; border-top: 1px solid #dfe6e9; display: flex; justify-content: flex-end; gap: 10px; }
+
+        /* Footer corporativo */
+        .corporate-footer {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: rgba(255,255,255,0.85);
+            text-align: center;
+            padding: 14px;
+            font-size: 12px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body class="bg-blue">
+    <!-- Header corporativo igual que index.html -->
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="userDisplay" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <!-- Banner igual que index.html -->
+    <div class="vc2-container">
+        <div class="vc2-header">🔧 Calibration Management System</div>
+    </div>
+    <header></header>
+
+    <div class="calib-wrapper">
+        <!-- Barra superior de acciones -->
+        <div class="top-bar">
+            <button class="btn btn-back" onclick="location.href='inicio.html'">← GO BACK</button>
+            <button class="btn btn-success" id="btnNuevo" onclick="openNewModal()" style="display:none;">➕ New</button>
+            <button class="btn btn-warning" id="btnActualizar" onclick="openUpdateModal()" style="display:none;">✏️ Update</button>
+            <button class="btn btn-danger" id="btnEliminar" onclick="openDeleteModal()" style="display:none;">🗑️ Delete</button>
+            <button class="btn btn-info" onclick="toggleFilters()">🔍 Filters</button>
+            <div class="search-box" style="flex: 1; min-width: 280px;">
+                <input type="text" id="searchInput" placeholder="Search by ID, Name, Serial No...">
+            </div>
+            <button class="btn btn-primary" onclick="downloadExcel()">📥 Download Excel</button>
+            <button class="btn btn-danger" onclick="logout()" style="margin-left:auto;">🚪 Log Out</button>
+        </div>
+
+        <!-- Filtros -->
+        <div class="filters-container" id="filtersContainer" style="display: none;">
+            <div class="filters-grid">
+                <div class="filter-item">
+                    <label>Location</label>
+                    <select id="filterUbicacion"><option value="">All</option></select>
+                </div>
+                <div class="filter-item">
+                    <label>PRP5</label>
+                    <select id="filterPRP5"><option value="">All</option></select>
+                </div>
+                <div class="filter-item">
+                    <label>Type</label>
+                    <select id="filterType">
+                        <option value="">All</option>
+                        <option value="Internal">Internal</option>
+                        <option value="External">External</option>
+                    </select>
+                </div>
+                <div class="filter-item">
+                    <label>Calibration Status</label>
+                    <select id="filterStatus">
+                        <option value="">All</option>
+                        <option value="current">Current</option>
+                        <option value="expiring-soon">Expiring Soon (30 days)</option>
+                        <option value="expired">Expired</option>
+                        <option value="sin-fecha">No Date</option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top:15px; display:flex; gap:10px;">
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+                <button class="btn" onclick="clearFilters()" style="background:#7f8c8d; color:white;">🧹 Clear Filters</button>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="stats-bar">
+            <div class="stat-item"><div class="label">Total Equipment</div><div class="value" id="statTotal">0</div></div>
+            <div class="stat-item"><div class="label">Current</div><div class="value" id="statVigente">0</div></div>
+            <div class="stat-item"><div class="label">Expiring Soon</div><div class="value" id="statProximo">0</div></div>
+            <div class="stat-item"><div class="label">Expired</div><div class="value" id="statVencido">0</div></div>
+        </div>
+
+        <!-- Tabla -->
+        <div class="table-wrapper">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>ID</th>
+                        <th>Equipment Name</th>
+                        <th>Modelo</th>
+                        <th>Serial No.</th>
+                        <th>Manufacturer</th>
+                        <th>Rango</th>
+                        <th>Location</th>
+                        <th>Responsible</th>
+                        <th>Calibration Date</th>
+                        <th>Vencimiento</th>
+                        <th>Price $</th>
+                        <th>Expiration 2 Years</th>
+                        <th>Label</th>
+                        <th>Certificate</th>
+                        <th>PRP5</th>
+                        <th>Type</th>
+                        <th>Notes</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="19" style="text-align:center; padding:40px;">Loading data...</td></tr>
+                </tbody>
+            </table>
+        </div><!-- end table-wrapper -->
+    </div><!-- end calib-wrapper -->
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+
+    <!-- Modal New -->
+    <div id="modalNew" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>➕ New Equipo</h2><button class="close" onclick="closeModal('modalNew')">&times;</button></div>
+            <div class="modal-body"><div class="form-grid" id="formNew"></div></div>
+            <div class="modal-footer">
+                <button class="btn btn-success" onclick="saveNew()">Save</button>
+                <button class="btn btn-primary" onclick="closeModal('modalNew')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Update -->
+    <div id="modalUpdate" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>✏️ Update Equipo</h2><button class="close" onclick="closeModal('modalUpdate')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Search por ID o Nombre</label>
+                    <input type="text" id="updateSearch" placeholder="Ingresa ID o Equipment Name">
+                    <button class="btn btn-primary" onclick="searchForUpdate()" style="margin-top: 10px;">Search</button>
+                </div>
+                <div id="updateFormContainer" style="display: none; margin-top: 20px;">
+                    <div class="form-grid" id="formUpdate"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-warning" id="btnUpdate" onclick="saveUpdate()" style="display: none;">Actualizar</button>
+                <button class="btn btn-primary" onclick="closeModal('modalUpdate')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Eliminar -->
+    <div id="modalDelete" class="modal">
+        <div class="modal-content">
+            <div class="modal-header"><h2>🗑️ Delete Equipo</h2><button class="close" onclick="closeModal('modalDelete')">&times;</button></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Search por ID o Nombre</label>
+                    <input type="text" id="deleteSearch" placeholder="Ingresa ID o Equipment Name">
+                    <button class="btn btn-primary" onclick="searchForDelete()" style="margin-top: 10px;">Search</button>
+                </div>
+                <div id="deleteInfo" style="display: none; margin-top: 20px; padding: 20px; background: #ffeaea; border-radius: 8px; border: 2px solid #e74c3c;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" id="btnDelete" onclick="confirmDelete()" style="display: none;">Confirmar Eliminación</button>
+                <button class="btn btn-primary" onclick="closeModal('modalDelete')">Cancel</button>
+            </div>
+        </div>
+    </div>
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        //// FIREBASE MIGRATION - const API_URL = 'http://10.16.251.198:5000/api'; // Ajusta a tu IP o localhost
+
+        // Verificar autenticación
+        const user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) {
+            window.location.href = "login.html";
+        }
+        document.getElementById('userDisplay').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        // Permisos: puede editar si tiene perm_registrar o perm_actualizar en PPAP (campo calibraciones_editar en permisos)
+        const puedeEditar = user.permisos?.calibraciones_editar || user.usuario === 'admin';
+        if (puedeEditar) {
+            document.getElementById('btnNuevo').style.display = 'block';
+            document.getElementById('btnActualizar').style.display = 'block';
+            document.getElementById('btnEliminar').style.display = 'block';
+        }
+
+        let equiposData = [];
+        let filteredData = [];
+        let currentEditId = null;
+        let currentDeleteId = null;
+
+        // Funciones de fecha (igual que en el original)
+        function normalizeDate(input) {
+            if (!input) return '';
+            if (typeof input === 'string' && /^\d{1,2}\/\d{1,2}\/\d{4}$/.test(input)) return input;
+            if (typeof input === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input)) {
+                const [y,m,d] = input.split('-');
+                return `${m}/${d}/${y}`;
+            }
+            try {
+                const d = new Date(input);
+                if (!isNaN(d.getTime())) {
+                    return `${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')}/${d.getFullYear()}`;
+                }
+            } catch(e){}
+            return input;
+        }
+
+        function formatDateForDisplay(dateStr) {
+            if (!dateStr) return '';
+            try {
+                const d = new Date(dateStr);
+                if (!isNaN(d.getTime())) {
+                    return `${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getDate().toString().padStart(2,'0')}/${d.getFullYear()}`;
+                }
+            } catch(e){}
+            return dateStr;
+        }
+
+        function calcularStatus(fechaVencimiento) {
+            if (!fechaVencimiento) return 'no-date';
+            try {
+                const hoy = new Date();
+                const venc = new Date(fechaVencimiento);
+                if (isNaN(venc.getTime())) return 'no-date';
+                const diff = venc - hoy;
+                const dias = Math.ceil(diff / (1000*60*60*24));
+                if (dias < 0) return 'expired';
+                if (dias <= 30) return 'expiring-soon';
+                return 'current';
+            } catch(e) {
+                return 'no-date';
+            }
+        }
+
+        function getStatusTexto(estado) {
+            const map = { vigente: 'VIGENTE', vencido: 'VENCIDO', proximo: 'POR VENCER', 'sin-fecha': 'SIN FECHA' };
+            return map[estado] || 'SIN FECHA';
+        }
+
+        function formatCurrency(value) {
+            if (!value) return '';
+            const num = parseFloat(value);
+            if (!isNaN(num)) return '$' + num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return value;
+        }
+
+        function formatSiNo(value) {
+            if (!value) return '';
+            const v = value.toString().toUpperCase().trim();
+            if (v === 'SI') return '✅ SI';
+            if (v === 'NO') return '❌ NO';
+            if (v === 'NOK') return '❌ NOK';
+            if (v === 'PD') return '⚠️ PD';
+            return v;
+        }
+
+        function formatType(value) {
+            if (!value) return '';
+            const v = value.toString().toUpperCase().trim();
+            if (v === 'INTERNO') return '🏢 Internal';
+            if (v === 'EXTERNO') return '🏭 External';
+            return value;
+        }
+
+        // Cargar datos
+        async function cargarEquipos() {
+            try {
+                const resp = await /* TODO (done via Firebase getDocs calibraciones collection) */;
+                const data = await resp.json();
+                if (!data.success) throw new Error(data.message);
+                equiposData = data.data;
+                filteredData = [...equiposData];
+                renderTable();
+                updateStats();
+                populateFilterOptions();
+            } catch (error) {
+                console.error(error);
+                document.getElementById('tableBody').innerHTML = `<tr><td colspan="19" style="color:red;">Error loading data: ${error.message}</td></tr>`;
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="19" style="text-align:center;">No records found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            filteredData.forEach((e, idx) => {
+                const estado = calcularStatus(e.VENCIMIENTO_CALIBRACION);
+                const estadoClass = `status-${estado}`;
+                const row = document.createElement('tr');
+                row.setAttribute('data-id', e.id);
+                row.innerHTML = `
+                    <td>${e.No || ''}</td>
+                    <td><strong>${e.id_equipo || e.ID || ''}</strong></td>
+                    <td>${e.NOMBRE_DEL_EQUIPO || ''}</td>
+                    <td>${e.Modelo || ''}</td>
+                    <td>${e.No_SERIE || ''}</td>
+                    <td>${e.FABRICANTE || ''}</td>
+                    <td>${e.RANGO || ''}</td>
+                    <td>${e.UBICACION || ''}</td>
+                    <td>${e.RESPONSIBLE || ''}</td>
+                    <td>${formatDateForDisplay(e.Fecha_de_calibracion)}</td>
+                    <td><strong>${formatDateForDisplay(e.VENCIMIENTO_CALIBRACION)}</strong></td>
+                    <td>${formatCurrency(e.Precio)}</td>
+                    <td>${formatDateForDisplay(e.VENCIMIENTO_CALIBRACION_A_2_ANOS)}</td>
+                    <td>${formatSiNo(e.Label)}</td>
+                    <td>${formatSiNo(e.Certificate)}</td>
+                    <td><span class="badge-prp5">${e.PRP5 || ''}</span></td>
+                    <td>${formatType(e.Internal_External)}</td>
+                    <td class="notas-cell" title="${e.Notes || ''}">${e.Notes || ''}</td>
+                    <td><span class="status-badge ${estadoClass}">${getStatusTexto(estado)}</span></td>
+                `;
+                row.addEventListener('click', () => {
+                    document.querySelectorAll('#tableBody tr').forEach(r => r.classList.remove('selected'));
+                    row.classList.add('selected');
+                    currentEditId = e.id;
+                });
+                tbody.appendChild(row);
+            });
+        }
+
+        function updateStats() {
+            const total = equiposData.length;
+            let vigentes=0, proximos=0, vencidos=0;
+            equiposData.forEach(e => {
+                const est = calcularStatus(e.VENCIMIENTO_CALIBRACION);
+                if (est === 'current') vigentes++;
+                else if (est === 'expiring-soon') proximos++;
+                else if (est === 'expired') vencidos++;
+            });
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statVigente').textContent = vigentes;
+            document.getElementById('statProximo').textContent = proximos;
+            document.getElementById('statVencido').textContent = vencidos;
+        }
+
+        function populateFilterOptions() {
+            const ubis = [...new Set(equiposData.map(e => e.UBICACION).filter(Boolean))];
+            const selUbi = document.getElementById('filterUbicacion');
+            selUbi.innerHTML = '<option value="">All</option>';
+            ubis.sort().forEach(u => selUbi.innerHTML += `<option value="${u}">${u}</option>`);
+
+            const prps = [...new Set(equiposData.map(e => e.PRP5).filter(Boolean))];
+            const selPrp = document.getElementById('filterPRP5');
+            selPrp.innerHTML = '<option value="">All</option>';
+            prps.sort().forEach(p => selPrp.innerHTML += `<option value="${p}">${p}</option>`);
+        }
+
+        function toggleFilters() {
+            const c = document.getElementById('filtersContainer');
+            c.style.display = c.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function applyFilters() {
+            const ubi = document.getElementById('filterUbicacion').value;
+            const prp = document.getElementById('filterPRP5').value;
+            const tipo = document.getElementById('filterType').value;
+            const estado = document.getElementById('filterStatus').value;
+            filteredData = equiposData.filter(e => {
+                if (ubi && e.UBICACION !== ubi) return false;
+                if (prp && e.PRP5 !== prp) return false;
+                if (tipo) {
+                    const t = (e.Internal_External || '').toUpperCase().trim();
+                    if (tipo === 'Internal' && t !== 'INTERNO') return false;
+                    if (tipo === 'External' && t !== 'EXTERNO') return false;
+                }
+                if (estado) {
+                    const estEq = calcularStatus(e.VENCIMIENTO_CALIBRACION);
+                    if (estEq !== estado) return false;
+                }
+                return true;
+            });
+            renderTable();
+        }
+
+        function clearFilters() {
+            document.getElementById('filterUbicacion').value = '';
+            document.getElementById('filterPRP5').value = '';
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('searchInput').value = '';
+            filteredData = [...equiposData];
+            renderTable();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            if (!term) filteredData = [...equiposData];
+            else {
+                filteredData = equiposData.filter(e => 
+                    (e.id_equipo || '').toLowerCase().includes(term) ||
+                    (e.NOMBRE_DEL_EQUIPO || '').toLowerCase().includes(term) ||
+                    (e.No_SERIE || '').toLowerCase().includes(term) ||
+                    (e.FABRICANTE || '').toLowerCase().includes(term) ||
+                    (e.Modelo || '').toLowerCase().includes(term) ||
+                    (e.UBICACION || '').toLowerCase().includes(term) ||
+                    (e.RESPONSIBLE || '').toLowerCase().includes(term)
+                );
+            }
+            renderTable();
+        });
+
+        // Funciones de modal
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+            if (id === 'modalUpdate') {
+                document.getElementById('updateFormContainer').style.display = 'none';
+                document.getElementById('btnUpdate').style.display = 'none';
+                document.getElementById('updateSearch').value = '';
+            }
+            if (id === 'modalDelete') {
+                document.getElementById('deleteInfo').style.display = 'none';
+                document.getElementById('btnDelete').style.display = 'none';
+                document.getElementById('deleteSearch').value = '';
+            }
+        }
+
+        // Generar formulario (similar al original pero con campos de la tabla)
+        function generateForm(containerId, data = {}) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+
+            const fields = [
+                { name: 'No', type: 'number' },
+                { name: 'id_equipo', label: 'ID Equipo', type: 'text' },
+                { name: 'NOMBRE_DEL_EQUIPO', label: 'Equipment Name', type: 'text', required: true },
+                { name: 'Modelo', type: 'text' },
+                { name: 'No_SERIE', label: 'Serial No.', type: 'text' },
+                { name: 'FABRICANTE', type: 'text' },
+                { name: 'RANGO', type: 'text' },
+                { name: 'UBICACION', type: 'text' },
+                { name: 'RESPONSIBLE', type: 'text' },
+                { name: 'Fecha_de_calibracion', label: 'Calibration Date', type: 'date' },
+                { name: 'VENCIMIENTO_CALIBRACION', label: 'Vencimiento', type: 'date', required: true },
+                { name: 'Precio', label: 'Price $', type: 'number' },
+                { name: 'VENCIMIENTO_CALIBRACION_A_2_ANOS', label: 'Expiration 2 Years', type: 'date' },
+                { name: 'Label', type: 'select', options: ['', 'SI', 'NO', 'NOK', 'PD'] },
+                { name: 'Certificate', type: 'select', options: ['', 'SI', 'NO', 'NOK', 'PD'] },
+                { name: 'PRP5', type: 'text' },
+                { name: 'Internal_External', label: 'Internal / External', type: 'select', options: ['', 'Internal', 'External'] },
+                { name: 'Notes', type: 'textarea', fullWidth: true }
+            ];
+
+            fields.forEach(f => {
+                const g = document.createElement('div');
+                g.className = f.fullWidth ? 'form-group full-width' : 'form-group';
+                const label = document.createElement('label');
+                label.textContent = f.label || f.name.replace(/_/g, ' ') + (f.required ? ' *' : '');
+                g.appendChild(label);
+
+                let input;
+                if (f.type === 'textarea') {
+                    input = document.createElement('textarea');
+                    input.rows = 3;
+                } else if (f.type === 'select') {
+                    input = document.createElement('select');
+                    f.options.forEach(opt => {
+                        const op = document.createElement('option');
+                        op.value = opt;
+                        op.textContent = opt;
+                        input.appendChild(op);
+                    });
+                } else {
+                    input = document.createElement('input');
+                    input.type = f.type;
+                }
+
+                input.id = `field_${f.name}`;
+                let valor = data[f.name] || '';
+                if (f.type === 'date' && valor) {
+                    const norm = normalizeDate(valor);
+                    if (norm) {
+                        const [m,d,y] = norm.split('/');
+                        input.value = `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+                    }
+                } else {
+                    input.value = valor;
+                }
+
+                if (f.required) input.required = true;
+                g.appendChild(input);
+                container.appendChild(g);
+            });
+        }
+
+        function openNewModal() {
+            generateForm('formNew');
+            document.getElementById('modalNew').style.display = 'block';
+        }
+
+        async function saveNew() {
+            const form = document.getElementById('formNew');
+            const inputs = form.querySelectorAll('input, select, textarea');
+            const data = {};
+            inputs.forEach(inp => {
+                let val = inp.value;
+                if (inp.type === 'date' && val) {
+                    const [y,m,d] = val.split('-');
+                    val = `${m}/${d}/${y}`;
+                }
+                data[inp.id.replace('field_','')] = val;
+            });
+
+            if (!data.NOMBRE_DEL_EQUIPO || !data.VENCIMIENTO_CALIBRACION) {
+                alert('Equipment Name y Vencimiento son obligatorios');
+                return;
+            }
+
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/calibraciones`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...data, usuario: user.usuario }) */
+                });
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+                alert('✅ Equipment saved');
+                closeModal('modalNew');
+                cargarEquipos();
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        }
+
+        function openUpdateModal() {
+            document.getElementById('updateFormContainer').style.display = 'none';
+            document.getElementById('btnUpdate').style.display = 'none';
+            document.getElementById('updateSearch').value = '';
+            document.getElementById('modalUpdate').style.display = 'block';
+        }
+
+        async function searchForUpdate() {
+            const term = document.getElementById('updateSearch').value.trim().toLowerCase();
+            if (!term) return alert('Enter a search term');
+            const found = equiposData.find(e => 
+                (e.id_equipo || '').toLowerCase() === term ||
+                (e.NOMBRE_DEL_EQUIPO || '').toLowerCase().includes(term)
+            );
+            if (!found) {
+                alert('Not found');
+                document.getElementById('updateFormContainer').style.display = 'none';
+                document.getElementById('btnUpdate').style.display = 'none';
+                return;
+            }
+            currentEditId = found.id;
+            generateForm('formUpdate', found);
+            document.getElementById('updateFormContainer').style.display = 'block';
+            document.getElementById('btnUpdate').style.display = 'block';
+        }
+
+        async function saveUpdate() {
+            if (!currentEditId) return;
+            const form = document.getElementById('formUpdate');
+            const inputs = form.querySelectorAll('input, select, textarea');
+            const data = {};
+            inputs.forEach(inp => {
+                let val = inp.value;
+                if (inp.type === 'date' && val) {
+                    const [y,m,d] = val.split('-');
+                    val = `${m}/${d}/${y}`;
+                }
+                data[inp.id.replace('field_','')] = val;
+            });
+
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/calibraciones/${currentEditId}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...data, usuario: user.usuario }) */
+                });
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+                alert('✅ Equipment updated');
+                closeModal('modalUpdate');
+                cargarEquipos();
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        }
+
+        function openDeleteModal() {
+            document.getElementById('deleteInfo').style.display = 'none';
+            document.getElementById('btnDelete').style.display = 'none';
+            document.getElementById('deleteSearch').value = '';
+            document.getElementById('modalDelete').style.display = 'block';
+        }
+
+        async function searchForDelete() {
+            const term = document.getElementById('deleteSearch').value.trim().toLowerCase();
+            if (!term) return alert('Enter a search term');
+            const found = equiposData.find(e => 
+                (e.id_equipo || '').toLowerCase() === term ||
+                (e.NOMBRE_DEL_EQUIPO || '').toLowerCase().includes(term)
+            );
+            if (!found) {
+                alert('Not found');
+                document.getElementById('deleteInfo').style.display = 'none';
+                document.getElementById('btnDelete').style.display = 'none';
+                return;
+            }
+            currentDeleteId = found.id;
+            document.getElementById('deleteInfo').innerHTML = `
+                <h3 style="color:#c0392b;">Delete?</h3>
+                <p><strong>ID:</strong> ${found.id_equipo || found.ID || ''}</p>
+                <p><strong>Nombre:</strong> ${found.NOMBRE_DEL_EQUIPO}</p>
+                <p><strong>Serie:</strong> ${found.No_SERIE || ''}</p>
+                <p><strong>Location:</strong> ${found.UBICACION || ''}</p>
+            `;
+            document.getElementById('deleteInfo').style.display = 'block';
+            document.getElementById('btnDelete').style.display = 'block';
+        }
+
+        async function confirmDelete() {
+            if (!currentDeleteId) return;
+            if (!confirm('Are you sure? This action cannot be undone.')) return;
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/calibraciones/${currentDeleteId}?usuario=${user.usuario}`, {
+                    method: 'DELETE'
+                }) */;
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+                alert('✅ Equipment deleted');
+                closeModal('modalDelete');
+                cargarEquipos();
+            } catch (e) {
+                alert('❌ Error: ' + e.message);
+            }
+        }
+
+        function downloadExcel() {
+            if (equiposData.length === 0) return alert('No data available');
+            const wb = XLSX.utils.book_new();
+            const wsData = [
+                ['Calibration List'],
+                [],
+                ['No','ID','Equipment Name','Modelo','Serial No.','Manufacturer','Rango','Location','Responsible',
+                 'Calibration Date','Vencimiento','Price $','Expiration 2 Years','Label','Certificate','PRP5','Type','Notes'],
+                ...equiposData.map(e => [
+                    e.No, e.id_equipo, e.NOMBRE_DEL_EQUIPO, e.Modelo, e.No_SERIE, e.FABRICANTE, e.RANGO,
+                    e.UBICACION, e.RESPONSIBLE, e.Fecha_de_calibracion, e.VENCIMIENTO_CALIBRACION, e.Precio,
+                    e.VENCIMIENTO_CALIBRACION_A_2_ANOS, e.Label, e.Certificate, e.PRP5, e.Internal_External, e.Notes
+                ])
+            ];
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            XLSX.utils.book_append_sheet(wb, ws, 'Calibraciones');
+            XLSX.writeFile(wb, `Calibraciones_${new Date().toISOString().slice(0,10)}.xlsx`);
+        }
+
+        window.onload = cargarEquipos;
+        window.logout = () => { sessionStorage.clear(); window.location.href = "login.html"; };
+    </script>
+</body>
+</html>

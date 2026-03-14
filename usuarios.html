@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>User Management</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .permission-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2,1fr); 
+            gap:5px; 
+            margin-bottom: 10px;
+        }
+        .permission-item { 
+            display: flex; 
+            align-items: center; 
+            gap:5px; 
+            font-size:12px; 
+        }
+        table { 
+            width:100%; 
+            border-collapse: collapse; 
+            margin-top:20px; 
+        }
+        th { 
+            background:#34495e; 
+            color:white; 
+            padding:10px; 
+        }
+        td { 
+            padding:8px; 
+            border-bottom:1px solid #ddd; 
+        }
+        .perm-badge {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin: 2px;
+        }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <header><h1>User Management</h1></header>
+
+    <div style="max-width:1000px; margin:20px auto; background:white; padding:25px; border-radius:10px;">
+        <h2>Create New User</h2>
+        <div style="display:grid; grid-template-columns:1fr 2fr; gap:20px;">
+            <div>
+                <label>Username</label>
+                <input type="text" id="newUser" style="width:100%; padding:8px;">
+                <label>Password</label>
+                <input type="password" id="newPass" style="width:100%; padding:8px;">
+            </div>
+            <div>
+                <label>Permissions</label>
+                <h4 style="margin:5px 0; font-size:14px;">PPAP</h4>
+                <div class="permission-grid">
+                    <div class="permission-item"><input type="checkbox" id="permRegistrar" checked><label>Register</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permActualizar" checked><label>Update</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permEliminar" checked><label>Delete</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permSubirDrive" checked><label>Upload Images</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permConsultar" checked><label>Queries</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permEditarComentarios" checked><label>Edit Comments</label></div>
+                </div>
+                <h4 style="margin:5px 0; font-size:14px;">Calibraciones</h4>
+                <div class="permission-grid">
+                    <div class="permission-item"><input type="checkbox" id="permCalibraciones" checked><label>Editar (crear/actualizar/eliminar)</label></div>
+                </div>
+                <h4 style="margin:5px 0; font-size:14px;">Desviaciones</h4>
+                <div class="permission-grid" style="grid-template-columns: repeat(3,1fr);">
+                    <div class="permission-item"><input type="checkbox" id="permDesvVer" checked><label>Ver</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permDesvActualizar" checked><label>Actualizar</label></div>
+                    <div class="permission-item"><input type="checkbox" id="permDesvEliminar" checked><label>Eliminar</label></div>
+                </div>
+                <button id="btnCrearUsuario" style="margin-top:10px; padding:10px; width:100%; background:#2c3e50; color:white; border:none; cursor:pointer;">CREATE USER</button>
+            </div>
+        </div>
+
+        <h2 style="margin-top:30px;">Existing Users</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>PPAP</th>
+                    <th>Calib.</th>
+                    <th>Desv.</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="user-list"></tbody>
+        </table>
+        <button onclick="location.href='index.html'" style="margin-top:20px; padding:10px; background:#95a5a6; color:white; border:none; cursor:pointer;">BACK</button>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+
+        const user = checkAuth();
+        if (user) document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        if (!user || user.usuario !== 'admin') {
+            alert("Access denied");
+            window.location.href = "index.html";
+        }
+
+        async function cargarUsuarios() {
+            const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/usuarios`) */;
+            const data = await resp.json();
+            const tbody = document.getElementById('user-list');
+            tbody.innerHTML = '';
+            if (data.success) {
+                data.usuarios.forEach(u => {
+                    // PPAP
+                    const ppapPerms = [];
+                    if (u.permisos.registrar) ppapPerms.push('Reg');
+                    if (u.permisos.actualizar) ppapPerms.push('Upd');
+                    if (u.permisos.eliminar) ppapPerms.push('Del');
+                    if (u.permisos.subirDrive) ppapPerms.push('Img');
+                    if (u.permisos.consultar) ppapPerms.push('Qry');
+                    if (u.permisos.editarComentarios) ppapPerms.push('Comm');
+                    
+                    // Calibraciones (usamos el campo perm_calibraciones)
+                    const calib = u.permisos.calibraciones_editar ? '✅' : '❌';
+                    
+                    // Desviaciones
+                    const desv = [];
+                    if (u.permisos.desviaciones_ver) desv.push('Ver');
+                    if (u.permisos.desviaciones_actualizar) desv.push('Act');
+                    if (u.permisos.desviaciones_eliminar) desv.push('Eli');
+                    const desvStr = desv.join(', ') || 'Ninguno';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${u.id}</td>
+                            <td>${u.usuario}</td>
+                            <td>${ppapPerms.join(', ') || 'None'}</td>
+                            <td>${calib}</td>
+                            <td>${desvStr}</td>
+                            <td>${u.fechaCreacion}</td>
+                            <td><button onclick="eliminarUsuario('${u.id}')" style="background:#c0392b; color:white; border:none; padding:5px;">Delete</button></td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        window.eliminarUsuario = async (id) => {
+            if (!confirm("Delete user?")) return;
+            const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/usuarios/${id}?admin=${user.usuario}`, { method: 'DELETE' }) */;
+            const data = await resp.json();
+            if (data.success) {
+                alert("User deleted");
+                cargarUsuarios();
+            } else alert("Error: " + data.message);
+        };
+
+        document.getElementById('btnCrearUsuario').onclick = async () => {
+            const nombre = document.getElementById('newUser').value.trim();
+            const pass = document.getElementById('newPass').value.trim();
+            if (!nombre || !pass) return alert("Username and password required");
+
+            const permisos = {
+                registrar: document.getElementById('permRegistrar').checked,
+                actualizar: document.getElementById('permActualizar').checked,
+                eliminar: document.getElementById('permEliminar').checked,
+                subirDrive: document.getElementById('permSubirDrive').checked,
+                consultar: document.getElementById('permConsultar').checked,
+                editarComentarios: document.getElementById('permEditarComentarios').checked,
+                // Nuevos permisos
+                calibraciones_editar: document.getElementById('permCalibraciones').checked,
+                desviaciones_ver: document.getElementById('permDesvVer').checked,
+                desviaciones_actualizar: document.getElementById('permDesvActualizar').checked,
+                desviaciones_eliminar: document.getElementById('permDesvEliminar').checked
+            };
+
+            const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/usuarios`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ usuario: nombre, password: pass, permisos, admin: user.usuario }) */
+            });
+            const data = await resp.json();
+            if (data.success) {
+                alert("User created");
+                cargarUsuarios();
+                document.getElementById('newUser').value = '';
+                document.getElementById('newPass').value = '';
+            } else alert("Error: " + data.message);
+        };
+
+        cargarUsuarios();
+    </script>
+</body>
+</html>

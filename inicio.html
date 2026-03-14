@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inicio - Quality Department</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Fondo azul degradado como el login */
+        body {
+            margin: 0;
+            padding: 0;
+            background: url('logos/imagendefonfo.jpeg') 70% center / cover no-repeat fixed;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Cabecera corporativa */
+        .corporate-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 25px;
+            background: rgba(0, 51, 102, 0.9);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border-bottom: 4px solid #0099cc;
+            color: white;
+        }
+
+        .company-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .company-logo h1 {
+            color: white;
+            font-size: 18px;
+            margin: 0;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Contenedor cuadrado para el logo (texto) */
+        .logo-container {
+            background: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 0; /* eliminamos padding para que las dimensiones sean exactas */
+        }
+
+        .logo-container span {
+            font-size: 10px;      /* Ajustado para que quepa el texto */
+            font-weight: bold;
+            color: #2c3e50;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .user-header-info {
+            text-align: right;
+            color: white;
+            font-size: 13px;
+        }
+
+        .user-header-info .user-name {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .user-header-info .current-date {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        /* Contenedor principal con menú y área derecha */
+        .main-dashboard {
+            display: flex;
+            flex: 1;
+            padding: 30px;
+            gap: 30px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+            align-items: center;
+        }
+
+        /* Menú lateral izquierdo */
+        .side-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 250px;
+            flex-shrink: 0;
+        }
+
+        /* Botones blancos con texto negro */
+        .side-menu button {
+            padding: 16px 20px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            background: white;
+            color: #2c3e50;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+            text-align: left;
+            transition: all 0.2s ease;
+            border-left: 5px solid #0099cc;
+        }
+
+        .side-menu button:hover {
+            background: #f0f0f0;
+            transform: translateX(5px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Area derecha */
+        .right-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Títulos centrados */
+        .quality-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quality-title h2 {
+            color: white;
+            font-size: 42px;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 2px;
+        }
+
+        .quality-title h3 {
+            color: #ccddff;
+            font-size: 26px;
+            margin: 5px 0 0;
+            font-weight: normal;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Cuadro para imagen más grande */
+        .image-box {
+            width: 100%;
+            max-width: 700px;
+            height: 380px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px dashed rgba(255,255,255,0.5);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            overflow: hidden;
+            backdrop-filter: blur(4px);
+        }
+
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        /* Texto informativo */
+        .info-text {
+            color: white;
+            font-size: 16px;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.6;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px 25px;
+            border-radius: 40px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-top: 10px;
+        }
+
+        /* Footer */
+        .corporate-footer {
+            text-align: center;
+            padding: 15px;
+            color: rgba(255,255,255,0.8);
+            font-size: 12px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            margin-top: auto;
+        }
+
+        .corporate-footer strong {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cabecera corporativa -->
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='inicio.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <!-- Reemplazamos el emoji por el texto solicitado -->
+                <span>aqui va tu logo</span>
+            </div>
+            <div>
+                <h1>Quality System</h1>
+                <div class="subtitle" style="color: white;"></div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div class="user-name" id="userDisplay">👤 Loading...</div>
+            <div class="current-date" id="current-date"></div>
+        </div>
+    </div>
+
+    <!-- Contenedor principal -->
+    <div class="main-dashboard">
+        <!-- Menú lateral izquierdo con botones blancos -->
+        <div class="side-menu">
+            <button onclick="location.href='index.html'">📋 PPAP System</button>
+            <button onclick="location.href='Calibraciones.html'">🔧 Calibrations</button>
+            <button onclick="location.href='Desviaciones.html'">⚠️ Deviations</button>
+            <button onclick="location.href='quejas.html'">📢 Complaints</button>
+            <button onclick="location.href='ftq.html'">📊 FTQ</button>
+        </div>
+
+        <!-- Area derecha con títulos centrados verticalmente -->
+        <div class="right-content">
+            <div class="quality-title">
+                <h2>Quality Department</h2>
+                
+            </div>
+
+            <!-- Cuadro para imagen -->
+            <div class="image-box">
+                <img src="https://via.placeholder.com/650x350?text=Sistema+de+Gestión" alt="Imagen representativa">
+            </div>
+
+            <!-- Texto debajo de la imagen -->
+            <div class="info-text">
+                Welcome to the quality management system. Select an option from the menu to get started.
+                <br>
+                <small>PPAP, Calibrations, Deviations, Complaints and FTQ</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <div class="corporate-footer">
+        <strong></strong> | Quality Department<br>
+        <span style="font-size: 11px;">© 2026 - All los derechos reservados</span>
+    </div>
+
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        // Verificar autenticación
+        const user = JSON.parse(sessionStorage.getItem("currentUser"));
+        if (!user) {
+            window.location.href = "login.html";
+        }
+
+        // Mostrar nombre de usuario
+        if (user) {
+            document.getElementById('userDisplay').innerText = `👤 ${user.usuario || 'Usuario'}`;
+        }
+
+        // Mostrar fecha actual
+        const today = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').innerText = today.toLocaleDateString('es-ES', options);
+    </script>
+</body>
+</html>

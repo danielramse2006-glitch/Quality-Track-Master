@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Delete Record - Master Track</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <header><h1>Delete PPAP Record</h1></header>
+    
+    <div style="padding:20px; max-width:600px; margin:auto; background:white; color:black; border-radius:10px; margin-top:20px;">
+        <h2 style="color:#c0392b;">Delete PPAP Record</h2>
+        <p>Enter the <b>Item #</b> of the record you want to delete permanently.</p>
+        <div style="margin-bottom:20px;">
+            <input type="text" id="searchDelete" placeholder="Example: P-0015" style="width:70%; padding:12px; border:1px solid #ccc; border-radius:5px;">
+            <button id="btnBuscarDel" style="padding:12px; width:25%; background:#2c3e50; color:white; border:none; border-radius:5px; cursor:pointer; font-weight:bold;">SEARCH</button>
+        </div>
+        <div id="confirm-box" style="display:none; border:2px solid #c0392b; padding:15px; border-radius:8px; background:#f9f9f9;">
+            <div id="infoDelete" style="margin-bottom:15px; font-size:14px; line-height:1.6;"></div>
+            <button id="btnConfirmDelete" style="width:100%; padding:15px; background:#c0392b; color:white; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">CONFIRM PERMANENT DELETION</button>
+        </div>
+        <button onclick="location.href='index.html'" style="width:100%; margin-top:20px; padding:10px; background:#bdc3c7; border:none; border-radius:5px; cursor:pointer;">BACK TO HOME</button>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+         
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+        function redirectIfNoPermission(action) {
+            if (!checkPermission(action)) {
+                alert("You don't have permission to access this function");
+                window.location.href = "index.html";
+                return false;
+            }
+            return true;
+        }
+
+        async function registrarMovimiento(usuario, accion, detalle) {
+            try {
+                await /* TODO: replace with Firebase - fetch(`${API_URL}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ usuario, accion, detalle }) */
+                });
+            } catch (e) { console.error("Error registrando movimiento:", e); }
+        }
+
+        let itemToDelete = null;
+
+        document.getElementById('btnBuscarDel').onclick = async () => {
+            const val = document.getElementById('searchDelete').value.trim();
+            if (!val) return alert("Please, write an Item number");
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/buscar?item=${encodeURIComponent(val)}`) */;
+                const data = await resp.json();
+                if (!data.success) {
+                    alert("Not found");
+                    document.getElementById('confirm-box').style.display = 'none';
+                    return;
+                }
+                const p = data.producto;
+                itemToDelete = p["Item #"];
+                document.getElementById('infoDelete').innerHTML = `
+                    <p style="color:#c0392b; font-weight:bold;">DELETE?</p><hr>
+                    <b>Item #:</b> ${p["Item #"]}<br>
+                    <b>PPAP Part Number:</b> ${p["PPAP Part Number"]}<br>
+                    <b>Component description:</b> ${p["Component description"] || 'N/A'}<br>
+                    <b>Estatus:</b> ${p["Estatus"] || 'N/A'}<br>
+                    <b>PPAP overall status:</b> ${p["PPAP overall status"] || 'N/A'}
+                `;
+                document.getElementById('confirm-box').style.display = 'block';
+            } catch (error) {
+                alert("Error searching.");
+                console.error(error);
+            }
+        };
+
+        document.getElementById('btnConfirmDelete').onclick = async () => {
+            if (!itemToDelete) return;
+            if (!confirm("This action is irreversible!")) return;
+            const user = checkAuth();
+            if (!user) return;
+            if (!checkPermission('eliminar')) {
+                alert("You don't have permission to delete");
+                return;
+            }
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/${itemToDelete}?usuario=${user.usuario}`, {
+                    method: 'DELETE'
+                }) */;
+                const result = await resp.json();
+                if (!result.success) throw new Error(result.message);
+                await registrarMovimiento(user.usuario, "Deletion", `Item: ${itemToDelete}`);
+                alert("Deleted.");
+                location.href = 'index.html';
+            } catch(e) {
+                alert("Error deleting: " + e.message);
+                console.error(e);
+            }
+        };
+
+        window.addEventListener('load', () => {
+            const user = checkAuth();
+            if (user) document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+            document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+            });
+            redirectIfNoPermission('eliminar');
+        });
+    </script>
+</body>
+</html>

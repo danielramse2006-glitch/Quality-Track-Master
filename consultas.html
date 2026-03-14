@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Historical Queries - Master Track</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { font-size: 11px; margin: 0; padding: 0; }
+        .bg-blue { background: #f0f7ff !important; min-height: 100vh; padding: 5px; }
+        .search-box { background: white; padding: 8px; border-radius: 4px; display: flex; gap: 5px; margin-bottom: 8px; }
+        .main-grid { display: grid; grid-template-columns: 1fr 220px; gap: 8px; }
+        .card { background: white; padding: 8px; border-radius: 4px; height: 500px; display: flex; flex-direction: column; }
+        .table-container { flex: 1; overflow-y: auto; overflow-x: auto; border: 1px solid #ddd; border-radius: 3px; margin-top: 5px; }
+        .history-table { width: 100%; border-collapse: collapse; font-size: 8px !important; table-layout: auto; min-width: 400px; }
+        .history-table th { background: linear-gradient(to bottom, #003366, #004c8c) !important; color: white; text-align: center; padding: 4px 3px !important; font-size: 8px; font-weight: bold; white-space: nowrap; position: sticky; top: 0; z-index: 10; border-right: 1px solid #3a506b; }
+        .history-table th:last-child { border-right: none; }
+        .history-table td { padding: 3px 2px !important; border-bottom: 1px solid #eee; border-right: 1px solid #eee; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; text-align: center; height: 22px; max-width: 0; }
+        .history-table td:last-child { border-right: none; }
+        .history-table th:nth-child(1), .history-table td:nth-child(1) { min-width: 85px !important; max-width: 95px !important; white-space: nowrap; }
+        .history-table th:nth-child(2), .history-table td:nth-child(2) { min-width: 80px !important; max-width: 90px !important; font-weight: bold; color: #2c3e50; }
+        .history-table th:nth-child(3), .history-table td:nth-child(3) { min-width: 60px !important; max-width: 70px !important; font-weight: bold; }
+        .history-table th:nth-child(4), .history-table td:nth-child(4) { min-width: 55px !important; max-width: 65px !important; }
+        .history-table th:nth-child(5), .history-table td:nth-child(5) { min-width: 40px !important; max-width: 45px !important; }
+        .history-table th:nth-child(6), .history-table td:nth-child(6) { min-width: 45px !important; max-width: 50px !important; }
+        .history-table th:nth-child(7), .history-table td:nth-child(7) { min-width: 45px !important; max-width: 50px !important; }
+        .image-viewer { background: #f9f9f9; border: 1px solid #3498db; border-radius: 4px; padding: 8px; position: sticky; top: 8px; height: 500px; display: flex; flex-direction: column; }
+        .btn-view { background: #3498db; color: white; border: none; padding: 2px 4px !important; border-radius: 2px; cursor: pointer; font-size: 7px !important; font-weight: bold; display: inline-block; min-width: 25px; line-height: 1.3; margin: 0 1px; white-space: nowrap; }
+        .btn-psw { background: #3498db !important; }
+        .btn-pv { background: #9b59b6 !important; }
+        .status-badge { padding: 2px 3px !important; border-radius: 2px; font-size: 7px !important; font-weight: bold; color: white; display: inline-block; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; min-width: 50px; }
+        .status-approved { background: #27ae60; }
+        .status-pending { background: #f39c12; }
+        .status-rejected { background: #e74c3c; }
+        .status-na { background: #95a5a6; }
+        #historial-body tr:hover { background-color: #f5f5f5; }
+        .empty-state { text-align: center; padding: 15px; color: #7f8c8d; font-size: 9px; }
+        .part-number-highlight { font-weight: bold; color: #2c3e50; font-size: 8px; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.95); z-index: 10000; justify-content: center; align-items: center; padding: 5px; }
+        .modal-content { background: white; border-radius: 4px; width: 95%; max-width: 500px; max-height: 95vh; overflow: hidden; }
+        .modal-header { background: #2c3e50; color: white; padding: 6px 8px; display: flex; justify-content: space-between; align-items: center; }
+        .modal-header h3 { margin: 0; font-size: 11px; font-weight: bold; }
+        .modal-body { padding: 8px; text-align: center; max-height: 75vh; overflow-y: auto; }
+        .modal-image { max-width: 100%; max-height: 65vh; border-radius: 2px; }
+        .modal-footer { padding: 6px; background: #f8f9fa; text-align: center; display: flex; justify-content: center; gap: 6px; }
+        .btn-modal { padding: 5px 10px; border: none; border-radius: 2px; cursor: pointer; font-weight: bold; font-size: 10px; min-width: 90px; }
+        .btn-close { background: #95a5a6; color: white; }
+        .btn-download { background: #27ae60; color: white; }
+        .close-btn { background: none; border: none; color: white; font-size: 14px; cursor: pointer; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; padding: 0; }
+        #image-filename-modal { font-size: 9px; margin-top: 6px; color: #666; word-break: break-all; }
+        .image-preview-container { flex: 1; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; margin: 5px 0; background: #f5f5f5; overflow: hidden; border-radius: 2px; min-height: 120px; }
+        .image-preview { max-width: 100%; max-height: 100%; object-fit: contain; }
+        .compact-label { font-size: 8px; color: #666; margin: 0; line-height: 1.2; }
+        .compact-value { font-size: 8px; color: #333; font-weight: bold; }
+        #image-info { font-size: 8px; color: #666; margin-top: 4px; text-align: left; padding: 4px; background: #f0f0f0; border-radius: 2px; }
+        .record-count { font-size: 8px; background: #3498db; color: white; padding: 1px 5px; border-radius: 8px; }
+        h3 { font-size: 10px; margin: 0 0 6px 0; color: #2c3e50; }
+        .table-container::-webkit-scrollbar { width: 3px; height: 3px; }
+        .table-container::-webkit-scrollbar-thumb { background: #3498db; border-radius: 1.5px; }
+        .table-container::-webkit-scrollbar-track { background: #f1f1f1; }
+        input, button { font-size: 10px !important; }
+        #inputSearch { padding: 5px; }
+        #btnConsultar, button[onclick*="index.html"] { padding: 5px 8px; white-space: nowrap; }
+        @media (max-width: 768px) { .main-grid { grid-template-columns: 1fr; } .card, .image-viewer { height: 400px; } .image-viewer { position: static; } }
+        .history-table * { max-height: 22px !important; }
+        .history-table td > * { margin: 0 !important; padding: 0 !important; }
+        .loading-row { background: #f9f9f9 !important; }
+        .btn-loading { opacity: 0.7; cursor: wait !important; }
+        .source-badge { font-size: 6px !important; padding: 0px 2px !important; border-radius: 2px; margin-left: 2px; vertical-align: super; }
+        .source-github { background: #6e5494; color: white; }
+        .source-drive { background: #34a853; color: white; }
+        .fast-search { font-size: 9px; color: #27ae60; margin-left: 10px; font-weight: bold; }
+        .image-status { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-left: 2px; vertical-align: middle; }
+        .image-found { background-color: #27ae60; }
+        .image-not-found { background-color: #e74c3c; }
+        .btn-disabled { opacity: 0.5; cursor: not-allowed !important; }
+        .image-type-indicator { font-size: 6px !important; padding: 0px 2px !important; border-radius: 1px; margin-left: 2px; background: #f39c12; color: white; }
+        .vc2-header { background: linear-gradient(to right, #003366, #0056a9); color: white; text-align: center; padding: 12px 0; font-size: 32px; font-weight: bold; letter-spacing: 2px; margin: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .vc2-container { display: flex; justify-content: center; width: 100%; background: linear-gradient(to right, #003366, #0056a9); }
+        .search-type { font-size: 8px; background: #3498db; color: white; padding: 2px 6px; border-radius: 3px; margin-left: 5px; }
+        .search-info { font-size: 9px; margin-bottom: 8px; color: #2c3e50; background: #ecf0f1; padding: 5px; border-radius: 3px; border-left: 3px solid #3498db; }
+        .table-cell-content { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 1px; }
+        .date-cell { font-size: 7.5px; color: #34495e; }
+        .item-cell { font-weight: bold; color: #2c3e50; }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <div class="vc2-container">
+        <div class="vc2-header">Historical Queries</div>
+    </div>
+
+    <header><h1>VC2 <span class="fast-search" id="search-status"></span></h1></header>
+
+    <div style="padding: 8px; max-width: 800px; margin: auto;">
+        <div class="search-box">
+            <input type="text" id="inputSearch" placeholder="Item # or Part Number..." style="flex:1; padding:5px; border:1px solid #ccc; border-radius:2px;">
+            <button id="btnConsultar" style="padding:5px 8px; background:#2c3e50; color:white; border:none; border-radius:2px; cursor:pointer; font-weight:bold;">SEARCH</button>
+            <button onclick="location.href='index.html'" style="padding:5px 15px; background:#95a5a6; color:white; border:none; border-radius:2px; cursor:pointer; font-weight:bold;">← BACK</button>
+        </div>
+
+        <div id="search-info" class="search-info" style="display:none;">
+            Searching: <span id="search-type-indicator"></span> - <span id="search-value"></span>
+        </div>
+
+        <div id="content-view" class="main-grid" style="display:none;">
+            <div class="card">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                    <h3>📋 PDF Upload History</h3>
+                    <span id="item-counter" class="record-count">0 records</span>
+                </div>
+                <div class="table-container">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Item #</th>
+                                <th>Part Number</th>
+                                <th>Status</th>
+                                <th>PSW</th>
+                                <th>PV</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historial-body">
+                            <tr><td colspan="7" class="empty-state">Enter Item # or Part Number and click SEARCH</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="image-viewer">
+                <h3 id="img-caption">PDF Preview</h3>
+                <div class="image-preview-container">
+                    <iframe id="pdf-preview" src="" style="width:100%; height:100%; border:none;"></iframe>
+                </div>
+                <div id="image-info">
+                    <p class="compact-label"><strong>File:</strong> <span id="pdf-filename" class="compact-value">N/A</span></p>
+                    <p class="compact-label"><strong>Type:</strong> <span id="pdf-type" class="compact-value">N/A</span></p>
+                    <p class="compact-label"><strong>Date:</strong> <span id="pdf-date" class="compact-value">N/A</span></p>
+                    <p class="compact-label"><strong>Status:</strong> <span id="pdf-status" class="compact-value">N/A</span></p>
+                </div>
+                <p class="compact-label" style="margin-top: 4px; text-align: center;">Click VIEW buttons to open PDF</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="pdfModalConsulta" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999;">
+        <div style="background:white; width:95%; height:95%; margin:auto; margin-top:20px; border-radius:8px; position:relative;">
+            <button onclick="document.getElementById('pdfModalConsulta').style.display='none'" style="position:absolute; top:10px; right:15px; font-size:24px; cursor:pointer; border:none; background:none;">×</button>
+            <h3 id="pdfModalTitle" style="padding:15px; margin:0; border-bottom:1px solid #ddd;">PDF Viewer</h3>
+            <iframe id="pdfModalFrame" style="width:100%; height:calc(100% - 70px); border:none;"></iframe>
+        </div>
+    </div>
+        <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        
+
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+
+        const user = checkAuth();
+        if (user) {
+            document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+        }
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        if (!checkPermission('consultar')) {
+            alert("You don't have permission to access this function");
+            window.location.href = "index.html";
+        }
+
+        // Visor de PDF local
+        window.openPDFViewer = function(itemNumber, filename, tipo) {
+            const modal = document.getElementById('pdfModalConsulta');
+            const iframe = document.getElementById('pdfModalFrame');
+            document.getElementById('pdfModalTitle').textContent = `${tipo} - Item #${itemNumber}`;
+            iframe.src = `${API_URL}/pdfs/${itemNumber}/${filename}`;
+            modal.style.display = 'block';
+            
+            // Actualizar vista previa lateral
+            document.getElementById('pdf-preview').src = `${API_URL}/pdfs/${itemNumber}/${filename}`;
+            document.getElementById('pdf-filename').textContent = filename;
+            document.getElementById('pdf-type').textContent = tipo;
+            document.getElementById('img-caption').textContent = `${tipo} - Item ${itemNumber}`;
+            document.getElementById('pdf-status').textContent = 'Available';
+        };
+
+        // Obtener todos los PDFs de un Item y clasificarlos por día (solo PSW y PV)
+        async function obtenerArchivosAgrupados(itemNumber) {
+            const response = await /* TODO: replace with Firebase - fetch(`${API_URL}/pdfs/${itemNumber}`) */;
+            const data = await response.json();
+            if (!data.success) return [];
+
+            const files = data.files;
+            const agrupados = {};
+
+            // Escape special regex characters in itemNumber (e.g. hyphens, dots)
+            const escapedItem = itemNumber.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+            files.forEach(f => {
+                const filename = f.filename;
+                
+                const pswRegex = new RegExp(`^${escapedItem}_(\\d{4}-\\d{2}-\\d{2})\\.pdf$`);
+                const pvRegex  = new RegExp(`^${escapedItem}-2-(\\d{4}-\\d{2}-\\d{2})\\.pdf$`);
+
+                let match, tipo;
+                if (match = filename.match(pswRegex)) {
+                    tipo = 'psw';
+                } else if (match = filename.match(pvRegex)) {
+                    tipo = 'pv';
+                } else {
+                    return;
+                }
+
+                const fecha = match[1];
+                if (!agrupados[fecha]) {
+                    agrupados[fecha] = { fecha, psw: null, pv: null };
+                }
+                agrupados[fecha][tipo] = f;
+            });
+
+            return Object.values(agrupados).sort((a, b) => b.fecha.localeCompare(a.fecha));
+        }
+
+        async function obtenerTodosProductos() {
+            const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos`) */;
+            const data = await resp.json();
+            return data.success ? data.productos : [];
+        }
+
+        async function buscarPorItemOPart(searchTerm) {
+            searchTerm = searchTerm.trim();
+            if (!searchTerm) return { tipo: "Vacío", items: [] };
+
+            // Buscar por Item exacto
+            const prodResp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos/buscar?item=${encodeURIComponent(searchTerm)}`) */;
+            const prodData = await prodResp.json();
+            if (prodData.success && prodData.producto) {
+                return {
+                    tipo: "Item #",
+                    items: [{
+                        "Item #": prodData.producto["Item #"],
+                        "PPAP Part Number": prodData.producto["PPAP Part Number"],
+                        producto: prodData.producto
+                    }]
+                };
+            }
+
+            // Buscar por coincidencia en Part Number
+            const todosProductos = await obtenerTodosProductos();
+            const porPartNumber = todosProductos.filter(p => 
+                p["PPAP Part Number"] && p["PPAP Part Number"].toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            if (porPartNumber.length > 0) {
+                return {
+                    tipo: "Part Number (coincidencia parcial)",
+                    items: porPartNumber.map(p => ({
+                        "Item #": p["Item #"],
+                        "PPAP Part Number": p["PPAP Part Number"],
+                        producto: p
+                    }))
+                };
+            }
+
+            return { tipo: "No encontrado", items: [] };
+        }
+
+        document.getElementById('btnConsultar').onclick = async () => {
+            const searchTerm = document.getElementById('inputSearch').value.trim();
+            if (!searchTerm) { alert("Please enter Item # or Part Number"); return; }
+
+            const tbody = document.getElementById('historial-body');
+            const btnConsultar = document.getElementById('btnConsultar');
+            const originalBtnText = btnConsultar.innerHTML;
+            const searchInfoDiv = document.getElementById('search-info');
+
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding:15px;">🔍 Searching...</td></tr>';
+            document.getElementById('content-view').style.display = 'grid';
+            btnConsultar.innerHTML = "⏳ SEARCHING..."; btnConsultar.disabled = true;
+
+            try {
+                const resultado = await buscarPorItemOPart(searchTerm);
+                searchInfoDiv.style.display = 'block';
+                document.getElementById('search-type-indicator').textContent = resultado.tipo;
+                document.getElementById('search-value').textContent = searchTerm;
+
+                if (resultado.items.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No items found for: "${searchTerm}"</td></tr>`;
+                    document.getElementById('item-counter').textContent = "0 records";
+                    document.getElementById('search-status').textContent = '❌ Not Found';
+                    return;
+                }
+
+                let totalFilas = 0;
+                tbody.innerHTML = '';
+
+                for (const item of resultado.items) {
+                    const itemNumber = item["Item #"];
+                    const partNumber = item["PPAP Part Number"] || "N/A";
+                    const archivos = await obtenerArchivosAgrupados(itemNumber);
+                    totalFilas += archivos.length;
+
+                    archivos.forEach(dia => {
+                        const tienePSW = dia.psw !== null;
+                        const tienePV = dia.pv !== null;
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="date-cell">${dia.fecha}</td>
+                                <td class="item-cell">${itemNumber}</td>
+                                <td class="part-cell">${partNumber}</td>
+                                <td>
+                                    <span class="status-badge ${tienePSW && tienePV ? 'status-approved' : tienePSW || tienePV ? 'status-pending' : 'status-na'}">
+                                        ${tienePSW && tienePV ? 'Both' : tienePSW ? 'PSW only' : tienePV ? 'PV only' : 'No files'}
+                                    </span>
+                                </td>
+                                <td>
+                                    ${tienePSW ? `<button class="btn-view btn-psw" onclick="openPDFViewer('${itemNumber}', '${dia.psw.filename}', 'PSW')">VIEW</button>` : '<span style="color:#ccc; font-size:7px;">-</span>'}
+                                </td>
+                                <td>
+                                    ${tienePV ? `<button class="btn-view btn-pv" onclick="openPDFViewer('${itemNumber}', '${dia.pv.filename}', 'PV')">VIEW</button>` : '<span style="color:#ccc; font-size:7px;">-</span>'}
+                                </td>
+                                <td>
+                                    <button class="btn-view" style="background:#95a5a6; font-size:6px !important;" onclick="alert('Upload date: ${dia.fecha}')">Info</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                }
+
+                document.getElementById('item-counter').textContent = `${totalFilas} day(s)`;
+                document.getElementById('search-status').textContent = totalFilas > 0 ? '✅ Found' : '⚠️ No uploads';
+                if (totalFilas === 0) {
+                    tbody.innerHTML += `<tr><td colspan="7" style="color:#f39c12; text-align:center; padding:10px;">Items found, but no PSW or PV upload history</td></tr>`;
+                }
+            } catch (error) {
+                console.error("Error en búsqueda:", error);
+                tbody.innerHTML = `<tr><td colspan="7" style="color:#e74c3c; text-align:center;">Error: ${error.message}</td></tr>`;
+                document.getElementById('search-status').textContent = '❌ Error';
+            } finally {
+                btnConsultar.innerHTML = originalBtnText; btnConsultar.disabled = false;
+            }
+        };
+
+        document.getElementById('inputSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') document.getElementById('btnConsultar').click();
+        });
+
+        window.addEventListener('load', function() {
+            document.getElementById('content-view').style.display = 'grid';
+        });
+    </script>
+</body>
+</html>

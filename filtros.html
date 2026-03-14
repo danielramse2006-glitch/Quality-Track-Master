@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Filters & Statistics - PPAP</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        .stat-card.total { border-left-color: #2ecc71; }
+        .stat-card.approved { border-left-color: #27ae60; }
+        .stat-card.in-progress { border-left-color: #3498db; }
+        .stat-card.rejected { border-left-color: #e74c3c; }
+        .stat-card.pending { border-left-color: #f39c12; }
+        .stat-card.raw { border-left-color: #9b59b6; }
+        .stat-card.finished { border-left-color: #1abc9c; }
+        .stat-card.subcomponent { border-left-color: #e67e22; }
+        .stat-number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+        .filter-container {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .filter-group-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .filter-group-header label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin: 0;
+            cursor: pointer;
+            user-select: none;
+        }
+        .filter-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #3498db;
+        }
+        .filter-group select, .filter-group input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background: white;
+            font-size: 14px;
+            transition: opacity 0.2s, background 0.2s;
+        }
+        .filter-group select:disabled, .filter-group input:disabled {
+            opacity: 0.38;
+            background: #f0f0f0;
+            cursor: not-allowed;
+        }
+        .filter-group.active select, .filter-group.active input {
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52,152,219,0.15);
+        }
+        .filter-badge {
+            display: inline-block;
+            width: 8px; height: 8px;
+            background: #3498db;
+            border-radius: 50%;
+            margin-left: 2px;
+            vertical-align: middle;
+        }
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .btn-filter {
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .btn-filter:hover { background: #2980b9; }
+        .btn-reset {
+            padding: 10px 20px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-reset:hover { background: #7f8c8d; }
+        .results-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .results-table th {
+            background: #34495e;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 12px;
+        }
+        .results-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 12px;
+        }
+        .results-table tr:hover { background: #f8f9fa; }
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .status-pending { background: #fef9e7; color: #f39c12; }
+        .status-in-progress { background: #e8f4fc; color: #3498db; }
+        .status-approved { background: #eafaf1; color: #27ae60; }
+        .status-rejected { background: #fdedec; color: #e74c3c; }
+        .product-type-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: bold;
+            background: #f2f2f2;
+            color: #2c3e50;
+        }
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        .vc2-header {
+            background: linear-gradient(to right, #003366, #0056a9);
+            color: white;
+            text-align: center;
+            padding: 12px 0;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin: 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .vc2-container {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            background: linear-gradient(to right, #003366, #0056a9);
+        }
+        /* Estilos para Pareto */
+        .pareto-container {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .pareto-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        .pareto-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 8px;
+            text-align: left;
+        }
+        .pareto-table td {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .pareto-table tr:last-child td {
+            border-bottom: none;
+        }
+        .pareto-bar {
+            background: #3498db;
+            height: 12px;
+            border-radius: 6px;
+            min-width: 2px;
+        }
+        .pareto-acum {
+            font-weight: bold;
+        }
+        .pareto-highlight {
+            background: #f9e79f;
+        }
+        .pareto-title {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .chart-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        .chart-controls select {
+            padding: 5px 10px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body class="bg-blue">
+    <div class="corporate-header">
+        <div class="company-logo" onclick="location.href='index.html'" style="cursor:pointer;">
+            <div class="logo-container">
+                <img src="logos/logo_smp.png" alt="SMP Engine Management Logo">
+            </div>
+            <div>
+                <h1>Quality Master Tracker</h1>
+                <div class="subtitle" style="color: white;">SMP Engine Management, S. de R.L. de C.V</div>
+            </div>
+        </div>
+        <div class="user-header-info">
+            <div id="current-user-display" class="user-name">👤 Loading...</div>
+            <div id="current-date" class="current-date"></div>
+        </div>
+    </div>
+
+    <div class="vc2-container">
+        <div class="vc2-header">Filters & Statistics Dashboard</div>
+    </div>
+    <header></header>
+    
+    <div class="main-container" style="flex-direction: column; padding: 20px; max-width: 1200px; margin: 0 auto;">
+        <div class="stats-container">
+            <div class="stat-card total">
+                <div class="stat-label">TOTAL PPAPS</div>
+                <div class="stat-number" id="total-ppaps">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">All registered items</div>
+            </div>
+            <div class="stat-card approved">
+                <div class="stat-label">APPROVED</div>
+                <div class="stat-number" id="approved-ppaps">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Approved PPAPs</div>
+            </div>
+            <div class="stat-card in-progress">
+                <div class="stat-label">IN PROGRESS</div>
+                <div class="stat-number" id="in-progress-ppaps">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Currently processing</div>
+            </div>
+            <div class="stat-card rejected">
+                <div class="stat-label">REJECTED</div>
+                <div class="stat-number" id="rejected-ppaps">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Rejected items</div>
+            </div>
+            <div class="stat-card pending">
+                <div class="stat-label">PENDING</div>
+                <div class="stat-number" id="pending-ppaps">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Awaiting validation</div>
+            </div>
+            <div class="stat-card finished">
+                <div class="stat-label">FINISHED PRODUCT</div>
+                <div class="stat-number" id="finished-product">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Product Type</div>
+            </div>
+            <div class="stat-card raw">
+                <div class="stat-label">RAW MATERIAL</div>
+                <div class="stat-number" id="raw-material">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Product Type</div>
+            </div>
+            <div class="stat-card subcomponent">
+                <div class="stat-label">SUB ASSEMBLY</div>
+                <div class="stat-number" id="subcomponent">0</div>
+                <div style="font-size: 12px; color: #7f8c8d;">Product Type</div>
+            </div>
+        </div>
+        
+        <!-- Pareto Analysis Section with top 10 + Others (excludes No info and empty) -->
+        <div class="pareto-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="pareto-title">📊 Top 10 Suppliers (New Supplier) + Others</h3>
+                <div class="chart-controls">
+                    <label for="chart-type">Chart type:</label>
+                    <select id="chart-type">
+                        <option value="bar">Bars + Line (Pareto)</option>
+                        <option value="pie">Pie</option>
+                        <option value="line">Line</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="paretoChart"></canvas>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="pareto-table">
+                    <thead>
+                        <tr>
+                            <th>New Supplier</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Accumulated %</th>
+                            <th>Bar (80% line)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pareto-body">
+                        <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- PRP5/Area Pareto Analysis Section - Top 5 Areas starting with M + Others -->
+        <div class="pareto-container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="pareto-title">🏭 Top 5 PRP5 / Areas (Starting with M) + Others</h3>
+                <div class="chart-controls">
+                    <label for="chart-type-area">Chart type:</label>
+                    <select id="chart-type-area">
+                        <option value="bar">Bars + Line (Pareto)</option>
+                        <option value="pie">Pie</option>
+                        <option value="line">Line</option>
+                    </select>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="paretoAreaChart"></canvas>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="pareto-table">
+                    <thead>
+                        <tr>
+                            <th>PRP5 / Area</th>
+                            <th>Count</th>
+                            <th>Percentage</th>
+                            <th>Accumulated %</th>
+                            <th>Bar (80% line)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pareto-area-body">
+                        <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="filter-container">
+            <h3 style="color: #2c3e50; margin-bottom: 5px;">Filter PPAP Records</h3>
+            <p style="font-size:12px;color:#7f8c8d;margin-bottom:15px;">✅ Activate the checkbox of each filter to enable it — filters also update the Pareto chart</p>
+            <div class="filter-grid">
+                <div class="filter-group" id="group-month">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-month" onchange="toggleFilter('month')">
+                        <label for="chk-month">Month</label>
+                    </div>
+                    <select id="filter-month" disabled onchange="applyFilters()">
+                        <option value="">All Months</option>
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05">May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="group-product-type">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-product-type" onchange="toggleFilter('product-type')">
+                        <label for="chk-product-type">Product Type</label>
+                    </div>
+                    <select id="filter-product-type" disabled onchange="applyFilters()">
+                        <option value="">All Types</option>
+                        <option value="FINISHED PRODUCT">Finished Product</option>
+                        <option value="SUBCOMPONENT">Subcomponent</option>
+                        <option value="RAW MATERIAL">Raw Material</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="group-status">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-status" onchange="toggleFilter('status')">
+                        <label for="chk-status">Status</label>
+                    </div>
+                    <select id="filter-status" disabled onchange="applyFilters()">
+                        <option value="">All Status</option>
+                        <option value="APPROVED">Approved</option>
+                        <option value="IN PROGRESS">In Progress</option>
+                        <option value="REJECTED">Rejected</option>
+                        <option value="PENDING">Pending</option>
+                    </select>
+                </div>
+                <div class="filter-group active" id="group-year">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-year" checked onchange="toggleFilter('year')">
+                        <label for="chk-year">Year</label>
+                    </div>
+                    <select id="filter-year" onchange="applyFilters()">
+                        <option value="">All Years</option>
+                        <option value="2024">2024</option>
+                        <option value="2025">2025</option>
+                        <option value="2026">2026</option>
+                        <option value="2027">2027</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="group-supplier">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-supplier" onchange="toggleFilter('supplier')">
+                        <label for="chk-supplier">Supplier (Actual)</label>
+                    </div>
+                    <select id="filter-supplier" disabled onchange="applyFilters()">
+                        <option value="">All Suppliers</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="group-area">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-area" onchange="toggleFilter('area')">
+                        <label for="chk-area">PRP5/Area</label>
+                    </div>
+                    <select id="filter-area" disabled onchange="applyFilters()">
+                        <option value="">All Areas</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="group-ppv">
+                    <div class="filter-group-header">
+                        <input type="checkbox" class="filter-checkbox" id="chk-ppv" onchange="toggleFilter('ppv')">
+                        <label for="chk-ppv">Anual PPV Range</label>
+                    </div>
+                    <div style="display:flex; gap:5px;">
+                        <input type="number" id="filter-ppv-min" placeholder="Min" disabled onchange="applyFilters()">
+                        <input type="number" id="filter-ppv-max" placeholder="Max" disabled onchange="applyFilters()">
+                    </div>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn-filter" id="apply-filters">Apply Filters</button>
+                <button class="btn-reset" id="reset-filters">Reset All Filters</button>
+            </div>
+        </div>
+        
+        <div class="results-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="color: #2c3e50; margin: 0;">Filtered Results</h3>
+                <div style="font-size: 12px; color: #7f8c8d;">
+                    Showing <span id="results-count">0</span> records
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Item #</th>
+                            <th>PPAP Part Number</th>
+                            <th>Product Type</th>
+                            <th>Status</th>
+                            <th>Validation Date</th>
+                            <th>Supplier</th>
+                            <th>Anual PPV</th>
+                        </tr>
+                    </thead>
+                    <tbody id="filtered-results"></tbody>
+                </table>
+                <div id="no-results" class="no-results" style="display: none;">
+                    No records found with the selected filters
+                </div>
+            </div>
+        </div>
+        
+        <button onclick="location.href='index.html'" style="width: 200px; margin: 30px auto; padding: 12px; background: #95a5a6; color: white; border: none; border-radius: 4px; cursor: pointer; display: block;">
+            BACK TO DASHBOARD
+        </button>
+    </div>
+
+    <div class="corporate-footer">
+        <strong>SMP Engine Management, S. de R.L. de C.V</strong> | Quality Master Track<br>
+        <span style="font-size: 11px;">© 2026 - All rights reserved</span>
+    </div>
+    
+    <script type="module">
+    // ── FIREBASE ──────────────────────────────────────────
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, where, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCp3Ii_M2E8MPuj0yqLSY6YEtssmKc6aDo",
+        authDomain: "seguros-polizas.firebaseapp.com",
+        projectId: "seguros-polizas",
+        storageBucket: "seguros-polizas.firebasestorage.app",
+        messagingSenderId: "258311010009",
+        appId: "1:258311010009:web:d699d0d220be11535fb0c8"
+    };
+    const _fbApp = initializeApp(firebaseConfig);
+    const db = getFirestore(_fbApp);
+
+    async function logMovimiento(usuario, accion, detalle) {
+        try { await addDoc(collection(db, 'movimientos'), { usuario, accion, detalle, fecha: new Date().toISOString() }); }
+        catch(e) { console.error('logMovimiento error:', e); }
+    }
+
+<script>
+        ///
+
+        // Funciones de autenticación
+        function checkAuth() {
+            const sesion = sessionStorage.getItem("currentUser");
+            if (!sesion) { window.location.href = "login.html"; return null; }
+            return JSON.parse(sesion);
+        }
+        function checkPermission(action) {
+            const user = checkAuth();
+            if (!user) return false;
+            if (user.usuario === 'admin') return true;
+            return user.permisos && user.permisos[action] === true;
+        }
+
+        const user = checkAuth();
+        if (user) {
+            document.getElementById('current-user-display').textContent = `👤 ${user.usuario}`;
+        }
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', {
+            weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+
+        if (!checkPermission('consultar')) {
+            alert("Access denied. You need 'Historical Queries' permission.");
+            window.location.href = "index.html";
+        }
+
+        let allProducts = [];
+        let paretoChart; // variable para el gráfico
+        let paretoAreaChart; // variable para gráfico de áreas
+
+        // ── PRP5/Area helpers ────────────────────────────────────────────────
+        function getTopAreas(products) {
+            const countMap = new Map();
+            products.forEach(p => {
+                let area = p['PRP5/Area'];
+                if (!area) return;
+                area = area.toString().trim();
+                // Only keep values starting with M (case-insensitive), skip empty/null
+                if (area === '' || !area.toUpperCase().startsWith('M')) return;
+                countMap.set(area, (countMap.get(area) || 0) + 1);
+            });
+
+            let sorted = Array.from(countMap.entries())
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
+            if (sorted.length === 0) return [];
+
+            const topN = 5;
+            if (sorted.length <= topN) return sorted;
+
+            const top = sorted.slice(0, topN);
+            const othersCount = sorted.slice(topN).reduce((acc, item) => acc + item.count, 0);
+            return [...top, { name: 'Others', count: othersCount }];
+        }
+
+        function updateParetoArea(products) {
+            const topAreas = getTopAreas(products);
+            // total = only products that have a valid area starting with M (or Others bucket)
+            const validCount = products.filter(p => {
+                let area = p['PRP5/Area'];
+                if (!area) return false;
+                area = area.toString().trim();
+                return area !== '' && area.toUpperCase().startsWith('M');
+            }).length;
+
+            if (validCount === 0 || topAreas.length === 0) {
+                document.getElementById('pareto-area-body').innerHTML =
+                    '<tr><td colspan="5" style="text-align:center;">No valid PRP5/Area data (starting with M)</td></tr>';
+                if (paretoAreaChart) paretoAreaChart.destroy();
+                return;
+            }
+
+            let acum = 0;
+            let html = '';
+            let labels = [], counts = [], percentages = [], accumulated = [];
+
+            topAreas.forEach(item => {
+                const percentage = (item.count / validCount * 100).toFixed(1);
+                acum += item.count;
+                const acumPercent = (acum / validCount * 100).toFixed(1);
+                const highlight = parseFloat(acumPercent) <= 80 ? 'pareto-highlight' : '';
+                html += `
+                    <tr class="${highlight}">
+                        <td>${item.name}</td>
+                        <td>${item.count}</td>
+                        <td>${percentage}%</td>
+                        <td class="pareto-acum">${acumPercent}%</td>
+                        <td><div class="pareto-bar" style="width:${percentage}%; background:#9b59b6;"></div></td>
+                    </tr>`;
+                labels.push(item.name.length > 15 ? item.name.substring(0,12)+'…' : item.name);
+                counts.push(item.count);
+                percentages.push(parseFloat(percentage));
+                accumulated.push(parseFloat(acumPercent));
+            });
+
+            document.getElementById('pareto-area-body').innerHTML = html;
+            renderAreaChart(labels, counts, percentages, accumulated, validCount);
+        }
+
+        function renderAreaChart(labels, counts, percentages, accumulated, total) {
+            const ctx = document.getElementById('paretoAreaChart').getContext('2d');
+            if (paretoAreaChart) paretoAreaChart.destroy();
+
+            const chartType = document.getElementById('chart-type-area').value;
+            const COLORS = ['#9b59b6','#8e44ad','#6c3483','#a569bd','#d2b4de','#c39bd3'];
+            let config;
+
+            if (chartType === 'bar') {
+                config = {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                backgroundColor: 'rgba(155,89,182,0.7)',
+                                yAxisID: 'y',
+                                order: 1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                type: 'line',
+                                borderColor: '#e67e22',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#e67e22',
+                                tension: 0.1,
+                                yAxisID: 'y1',
+                                order: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Frequency' } },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Accumulated %' } }
+                        },
+                        plugins: {
+                            legend: { display: true }
+                        }
+                    }
+                };
+            } else if (chartType === 'pie') {
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels,
+                        datasets: [{ data: counts, backgroundColor: COLORS }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx2 => {
+                                        const pct = ((ctx2.raw / total)*100).toFixed(1);
+                                        return `${ctx2.label}: ${ctx2.raw} (${pct}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            } else { // line
+                config = {
+                    type: 'line',
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                borderColor: '#9b59b6',
+                                backgroundColor: 'rgba(155,89,182,0.1)',
+                                yAxisID: 'y',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                borderColor: '#e67e22',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: '#e67e22',
+                                yAxisID: 'y1',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Frequency' } },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Accumulated %' } }
+                        }
+                    }
+                };
+            }
+
+            paretoAreaChart = new Chart(ctx, config);
+        }
+        // ────────────────────────────────────────────────────────────────────
+
+        async function loadAllProducts() {
+            try {
+                const resp = await /* TODO: replace with Firebase - fetch(`${API_URL}/productos`) */;
+                const data = await resp.json();
+                if (data.success) {
+                    allProducts = data.productos;
+                    updateStatistics(allProducts);
+                    populateSupplierSelect(allProducts);
+                    populateAreaSelect(allProducts);
+                    applyFilters(); // Actualiza resultados y Pareto
+                }
+            } catch (error) {
+                console.error("Error loading products:", error);
+                alert("Error loading data from database");
+            }
+        }
+
+        function populateSupplierSelect(products) {
+            const suppliers = new Set();
+            products.forEach(p => {
+                if (p["Actual supplier"]) suppliers.add(p["Actual supplier"]);
+                if (p["New Supplier"]) suppliers.add(p["New Supplier"]);
+            });
+            const select = document.getElementById('filter-supplier');
+            select.innerHTML = '<option value="">All Suppliers</option>';
+            [...suppliers].sort().forEach(s => {
+                const option = document.createElement('option');
+                option.value = s;
+                option.textContent = s;
+                select.appendChild(option);
+            });
+        }
+
+        function populateAreaSelect(products) {
+            const areas = new Set();
+            products.forEach(p => {
+                if (p["PRP5/Area"]) areas.add(p["PRP5/Area"]);
+            });
+            const select = document.getElementById('filter-area');
+            select.innerHTML = '<option value="">All Areas</option>';
+            [...areas].sort().forEach(a => {
+                const option = document.createElement('option');
+                option.value = a;
+                option.textContent = a;
+                select.appendChild(option);
+            });
+        }
+
+        function updateStatistics(products) {
+            const total = products.length;
+            document.getElementById('total-ppaps').textContent = total;
+
+            const approved = products.filter(p => (p.Estatus || '').toUpperCase().trim() === 'APPROVED').length;
+            const inProgress = products.filter(p => (p.Estatus || '').toUpperCase().trim() === 'IN PROGRESS').length;
+            const rejected = products.filter(p => (p.Estatus || '').toUpperCase().trim() === 'REJECTED').length;
+            const pending = products.filter(p => {
+                const est = (p.Estatus || '').toUpperCase().trim();
+                return est === 'PENDING' || est === '';
+            }).length;
+
+            document.getElementById('approved-ppaps').textContent = approved;
+            document.getElementById('in-progress-ppaps').textContent = inProgress;
+            document.getElementById('rejected-ppaps').textContent = rejected;
+            document.getElementById('pending-ppaps').textContent = pending;
+
+            const finished = products.filter(p => p['Product type'] && p['Product type'].toUpperCase() === 'FINISHED PRODUCT').length;
+            const raw = products.filter(p => p['Product type'] && p['Product type'].toUpperCase() === 'RAW MATERIAL').length;
+            const subcomponent = products.filter(p => p['Product type'] && p['Product type'].toUpperCase() === 'SUBCOMPONENT').length;
+
+            document.getElementById('finished-product').textContent = finished;
+            document.getElementById('raw-material').textContent = raw;
+            document.getElementById('subcomponent').textContent = subcomponent;
+        }
+
+        function getStatusBadge(status) {
+            if (!status) return '<span class="status-badge status-pending">PENDING</span>';
+            const normalized = status.toUpperCase().trim();
+            const map = {
+                'APPROVED': 'status-approved',
+                'IN PROGRESS': 'status-in-progress',
+                'REJECTED': 'status-rejected',
+                'PENDING': 'status-pending'
+            };
+            const cls = map[normalized] || 'status-pending';
+            return `<span class="status-badge ${cls}">${normalized}</span>`;
+        }
+
+        function getProductTypeBadge(type) {
+            if (!type) return '<span class="product-type-badge">Not Specified</span>';
+            let display = type.toLowerCase().split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+            return `<span class="product-type-badge">${display}</span>`;
+        }
+
+        function parsePPV(val) {
+            if (!val) return null;
+            const cleaned = val.replace(/[^0-9.-]/g, '');
+            if (cleaned === '') return null;
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? null : num;
+        }
+
+        function toggleFilter(name) {
+            const chk = document.getElementById(`chk-${name}`);
+            const group = document.getElementById(`group-${name}`);
+            const active = chk.checked;
+            group.classList.toggle('active', active);
+            if (name === 'ppv') {
+                document.getElementById('filter-ppv-min').disabled = !active;
+                document.getElementById('filter-ppv-max').disabled = !active;
+            } else {
+                document.getElementById(`filter-${name}`).disabled = !active;
+            }
+            if (!active) {
+                // clear values when deactivated
+                if (name === 'ppv') {
+                    document.getElementById('filter-ppv-min').value = '';
+                    document.getElementById('filter-ppv-max').value = '';
+                } else {
+                    document.getElementById(`filter-${name}`).value = '';
+                }
+            }
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const monthActive = document.getElementById('chk-month').checked;
+            const productTypeActive = document.getElementById('chk-product-type').checked;
+            const statusActive = document.getElementById('chk-status').checked;
+            const yearActive = document.getElementById('chk-year').checked;
+            const supplierActive = document.getElementById('chk-supplier').checked;
+            const areaActive = document.getElementById('chk-area').checked;
+            const ppvActive = document.getElementById('chk-ppv').checked;
+
+            const month = monthActive ? document.getElementById('filter-month').value : '';
+            const productType = productTypeActive ? document.getElementById('filter-product-type').value : '';
+            const status = statusActive ? document.getElementById('filter-status').value : '';
+            const year = yearActive ? document.getElementById('filter-year').value : '';
+            const supplier = supplierActive ? document.getElementById('filter-supplier').value : '';
+            const area = areaActive ? document.getElementById('filter-area').value : '';
+            const ppvMin = ppvActive ? document.getElementById('filter-ppv-min').value : '';
+            const ppvMax = ppvActive ? document.getElementById('filter-ppv-max').value : '';
+
+            let filtered = [...allProducts];
+
+            if (month) {
+                filtered = filtered.filter(p => {
+                    if (!p['Validation date']) return false;
+                    let d = new Date(p['Validation date']);
+                    if (isNaN(d.getTime())) return false;
+                    return (d.getMonth() + 1).toString().padStart(2, '0') === month;
+                });
+            }
+            if (productType) {
+                filtered = filtered.filter(p => p['Product type'] && p['Product type'].toUpperCase() === productType);
+            }
+            if (status) {
+                filtered = filtered.filter(p => (p.Estatus || '').toUpperCase().trim() === status);
+            }
+            if (year) {
+                filtered = filtered.filter(p => {
+                    if (!p['Validation date']) return false;
+                    let d = new Date(p['Validation date']);
+                    if (isNaN(d.getTime())) return false;
+                    return d.getFullYear().toString() === year;
+                });
+            }
+            if (supplier) {
+                filtered = filtered.filter(p => 
+                    (p["Actual supplier"] && p["Actual supplier"] === supplier) ||
+                    (p["New Supplier"] && p["New Supplier"] === supplier)
+                );
+            }
+            if (area) {
+                filtered = filtered.filter(p => p["PRP5/Area"] && p["PRP5/Area"] === area);
+            }
+            if (ppvMin !== '') {
+                const min = parseFloat(ppvMin);
+                filtered = filtered.filter(p => {
+                    const num = parsePPV(p["Anual PPV"]);
+                    return num !== null && num >= min;
+                });
+            }
+            if (ppvMax !== '') {
+                const max = parseFloat(ppvMax);
+                filtered = filtered.filter(p => {
+                    const num = parsePPV(p["Anual PPV"]);
+                    return num !== null && num <= max;
+                });
+            }
+
+            displayResults(filtered);
+            updatePareto(filtered);
+            updateParetoArea(filtered);
+        }
+
+        function displayResults(products) {
+            const tbody = document.getElementById('filtered-results');
+            const count = document.getElementById('results-count');
+            const noResults = document.getElementById('no-results');
+
+            count.textContent = products.length;
+            if (products.length === 0) {
+                tbody.innerHTML = '';
+                noResults.style.display = 'block';
+                return;
+            }
+            noResults.style.display = 'none';
+
+            let html = '';
+            products.forEach(p => {
+                html += `
+                    <tr>
+                        <td><strong>${p['Item #'] || 'N/A'}</strong></td>
+                        <td>${p['PPAP Part Number'] || 'N/A'}</td>
+                        <td>${getProductTypeBadge(p['Product type'])}</td>
+                        <td>${getStatusBadge(p.Estatus)}</td>
+                        <td>${p['Validation date'] || 'Not set'}</td>
+                        <td>${p['Actual supplier'] || p['New Supplier'] || 'N/A'}</td>
+                        <td>${p['Anual PPV'] || 'N/A'}</td>
+                    </tr>
+                `;
+            });
+            tbody.innerHTML = html;
+        }
+
+        // Función para obtener el top 10 de proveedores + Otros, excluyendo vacíos y "No info"
+        function getTopSuppliers(products) {
+            const countMap = new Map();
+            
+            products.forEach(p => {
+                let supplier = p['New Supplier'];
+                // Si no existe, es vacío, o es "No info" (insensible), lo ignoramos
+                if (!supplier) return; // null o undefined
+                supplier = supplier.toString().trim();
+                if (supplier === '' || supplier.toLowerCase() === 'no info') return; // ignorar
+                
+                countMap.set(supplier, (countMap.get(supplier) || 0) + 1);
+            });
+
+            // Convertir a array y ordenar descendente
+            let sorted = Array.from(countMap.entries())
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
+            const total = products.length;
+            if (total === 0 || sorted.length === 0) return []; // sin datos válidos
+
+            const topN = 10;
+            // Si hay menos o igual a topN, devolvemos todos (sin "Otros")
+            if (sorted.length <= topN) {
+                return sorted;
+            }
+
+            // Tomar los primeros topN
+            const top = sorted.slice(0, topN);
+            // Sumar el resto
+            const otrosCount = sorted.slice(topN).reduce((acc, item) => acc + item.count, 0);
+            const otros = { name: 'Others', count: otrosCount };
+            return [...top, otros];
+        }
+
+        function updatePareto(products) {
+            const topSuppliers = getTopSuppliers(products);
+            const total = products.length;
+
+            if (total === 0 || topSuppliers.length === 0) {
+                document.getElementById('pareto-body').innerHTML = '<tr><td colspan="5" style="text-align:center;">No valid suppliers</td></tr>';
+                if (paretoChart) paretoChart.destroy();
+                return;
+            }
+
+            let acum = 0;
+            let html = '';
+            let labels = [];
+            let counts = [];
+            let percentages = [];
+            let accumulated = [];
+
+            topSuppliers.forEach((item) => {
+                const percentage = (item.count / total * 100).toFixed(1);
+                acum += item.count;
+                const acumPercent = (acum / total * 100).toFixed(1);
+                const barWidth = percentage;
+                const highlight = acumPercent <= 80 ? 'pareto-highlight' : '';
+                html += `
+                    <tr class="${highlight}">
+                        <td>${item.name}</td>
+                        <td>${item.count}</td>
+                        <td>${percentage}%</td>
+                        <td class="pareto-acum">${acumPercent}%</td>
+                        <td>
+                            <div class="pareto-bar" style="width: ${barWidth}%;"></div>
+                        </td>
+                    </tr>
+                `;
+                labels.push(item.name.length > 15 ? item.name.substring(0,12)+'…' : item.name);
+                counts.push(item.count);
+                percentages.push(parseFloat(percentage));
+                accumulated.push(parseFloat(acumPercent));
+            });
+            document.getElementById('pareto-body').innerHTML = html;
+
+            // Actualizar gráfico
+            renderChart(labels, counts, percentages, accumulated, total);
+        }
+
+        function renderChart(labels, counts, percentages, accumulated, total) {
+            const ctx = document.getElementById('paretoChart').getContext('2d');
+            if (paretoChart) paretoChart.destroy();
+
+            const chartType = document.getElementById('chart-type').value;
+            let config;
+
+            if (chartType === 'bar') {
+                config = {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                                yAxisID: 'y',
+                                order: 1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                type: 'line',
+                                borderColor: 'red',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'red',
+                                tension: 0.1,
+                                yAxisID: 'y1',
+                                order: 0
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Frequency' }
+                            },
+                            y1: {
+                                beginAtZero: true,
+                                max: 100,
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                title: { display: true, text: 'Accumulated %' }
+                            }
+                        },
+                        plugins: {
+                            annotation: {
+                                annotations: {
+                                    line80: {
+                                        type: 'line',
+                                        yMin: 80,
+                                        yMax: 80,
+                                        yScaleID: 'y1',
+                                        borderColor: 'orange',
+                                        borderWidth: 2,
+                                        borderDash: [5,5],
+                                        label: {
+                                            content: '80%',
+                                            enabled: true,
+                                            position: 'end'
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            } else if (chartType === 'pie') {
+                config = {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: [
+                                '#3498db', '#2ecc71', '#f1c40f', '#e74c3c', '#9b59b6',
+                                '#1abc9c', '#e67e22', '#34495e', '#7f8c8d', '#95a5a6', '#f39c12'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: (context) => {
+                                        let label = context.label || '';
+                                        let value = context.raw;
+                                        let percent = ((value / total)*100).toFixed(1);
+                                        return `${label}: ${value} (${percent}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            } else { // line
+                config = {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [
+                            {
+                                label: 'Frequency',
+                                data: counts,
+                                borderColor: '#3498db',
+                                backgroundColor: 'rgba(52,152,219,0.1)',
+                                yAxisID: 'y',
+                                tension: 0.1
+                            },
+                            {
+                                label: 'Accumulated %',
+                                data: accumulated,
+                                borderColor: 'red',
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                pointBackgroundColor: 'red',
+                                yAxisID: 'y1',
+                                tension: 0.1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, title: { display: true, text: 'Frequency' } },
+                            y1: { beginAtZero: true, max: 100, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Accumulated %' } }
+                        },
+                        plugins: {
+                            annotation: {
+                                annotations: {
+                                    line80: {
+                                        type: 'line',
+                                        yMin: 80,
+                                        yMax: 80,
+                                        yScaleID: 'y1',
+                                        borderColor: 'orange',
+                                        borderWidth: 2,
+                                        borderDash: [5,5],
+                                        label: { content: '80%', enabled: true, position: 'end' }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                };
+            }
+
+            paretoChart = new Chart(ctx, config);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllProducts();
+            const currentYear = new Date().getFullYear();
+            document.getElementById('filter-year').value = currentYear.toString();
+            document.getElementById('apply-filters').addEventListener('click', applyFilters);
+            document.getElementById('reset-filters').addEventListener('click', () => {
+                // Uncheck all except year (default on)
+                ['month','product-type','status','supplier','area','ppv'].forEach(name => {
+                    const chk = document.getElementById(`chk-${name}`);
+                    chk.checked = false;
+                    document.getElementById(`group-${name}`).classList.remove('active');
+                    if (name === 'ppv') {
+                        document.getElementById('filter-ppv-min').value = '';
+                        document.getElementById('filter-ppv-max').value = '';
+                        document.getElementById('filter-ppv-min').disabled = true;
+                        document.getElementById('filter-ppv-max').disabled = true;
+                    } else {
+                        document.getElementById(`filter-${name}`).value = '';
+                        document.getElementById(`filter-${name}`).disabled = true;
+                    }
+                });
+                // Re-enable year with current year
+                document.getElementById('chk-year').checked = true;
+                document.getElementById('group-year').classList.add('active');
+                document.getElementById('filter-year').disabled = false;
+                document.getElementById('filter-year').value = currentYear.toString();
+                applyFilters();
+            });
+            document.getElementById('chart-type').addEventListener('change', () => {
+                if (allProducts.length > 0) applyFilters();
+            });
+            document.getElementById('chart-type-area').addEventListener('change', () => {
+                if (allProducts.length > 0) applyFilters();
+            });
+        });
+    </script>
+</body>
+</html>
